@@ -108,8 +108,12 @@ int main(int argc, char** argv) {
     try {
         Engine engine;
         engine.prepare(sr);
-        if (!presetPath.empty())
-            for (auto& [id, v] : readJson(presetPath).at("params").items()) applyParam(engine, id, v.get<float>());
+        if (!presetPath.empty()) {
+            // Keep the JSON alive: a range-for over a member of a temporary
+            // iterates freed memory (lifetime extension only reaches C++23).
+            const json preset = readJson(presetPath);
+            for (const auto& [id, v] : preset.at("params").items()) applyParam(engine, id, v.get<float>());
+        }
         for (const auto& s : sets) {
             const auto eq = s.find('=');
             if (eq == std::string::npos) throw std::runtime_error("--set expects id=value, got " + s);
