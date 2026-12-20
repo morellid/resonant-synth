@@ -12,6 +12,10 @@
 #include <functional>
 #include <vector>
 
+namespace {
+constexpr double kPi = 3.14159265358979323846;  // M_PI is not standard (MSVC lacks it)
+}
+
 using namespace resonant;
 
 namespace {
@@ -85,11 +89,11 @@ double strongestFrequency(const std::vector<float>& x, double sampleRate, double
     double best = lo, bestMag = -1;
     const std::size_t n = x.size();
     for (double f = lo; f <= hi; f += step) {
-        const double w = 2.0 * M_PI * f / sampleRate;
+        const double w = 2.0 * kPi * f / sampleRate;
         const double c = 2.0 * std::cos(w);
         double s1 = 0, s2 = 0;
         for (std::size_t i = 0; i < n; ++i) {
-            const double win = 0.5 - 0.5 * std::cos(2.0 * M_PI * static_cast<double>(i) / static_cast<double>(n - 1));
+            const double win = 0.5 - 0.5 * std::cos(2.0 * kPi * static_cast<double>(i) / static_cast<double>(n - 1));
             const double s0 = x[i] * win + c * s1 - s2;
             s2 = s1;
             s1 = s0;
