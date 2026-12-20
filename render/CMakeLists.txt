@@ -1,0 +1,7 @@
+add_executable(resonant-render main.cpp)
+target_link_libraries(resonant-render PRIVATE resonant_core nlohmann_json::nlohmann_json)
+if(MSVC)
+  target_compile_options(resonant-render PRIVATE /W4)
+else()
+  target_compile_options(resonant-render PRIVATE -Wall -Wextra)
+endif()

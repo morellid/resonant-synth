@@ -1,0 +1,230 @@
+# Resonant Synth: core tests, render smoke test, analysis tests, plugin build,
+# pluginval (and auval on macOS), unsigned packages for Linux, macOS and
+# Windows, and a GitHub release on every v* tag.
+#
+# Linux runs on every push and pull request. macOS and Windows minutes are
+# free on a public repository but cost 10x and 2x on a private one, so while
+# the repository is private they run only on v* tags, on manual runs, and on
+# pull requests labelled "full-ci". Once it is public they run everywhere.
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PLUGINVAL_VERSION: v1.0.4
+  UV_PYTHON: "3.12"
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: JUCE system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build libasound2-dev libfreetype-dev \
+            libfontconfig1-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libgl1-mesa-dev xvfb
+      - uses: astral-sh/setup-uv@v6
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DRESONANT_PLUGIN=ON -DRESONANT_TEST=ON
+      - name: Build
+        run: cmake --build build -j4
+      - name: Core tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Render the fixture and check it for clicks
+        run: |
+          mkdir -p renders
+          ./build/render/resonant-render --events fixtures/phrase.json --out renders/phrase.wav
+          cd analysis && uv sync --locked && uv run rsa metrics ../renders/phrase.wav | tee metrics.txt
+          grep -q "clicks: none" metrics.txt
+      - name: Analysis tests and type check
+        working-directory: analysis
+        run: |
+          uv run mypy src tests
+          uv run pytest -q tests
+      - name: pluginval (VST3, strictness 10)
+        run: |
+          curl -fsSL -o pluginval.zip "https://github.com/Tracktion/pluginval/releases/download/${PLUGINVAL_VERSION}/pluginval_Linux.zip"
+          unzip -q pluginval.zip
+          test -x "build/plugin/ResonantSynth_artefacts/Release/Standalone/Resonant Synth"
+          xvfb-run -a ./pluginval --strictness-level 10 --validate-in-process --output-dir pluginval-log \
+            "build/plugin/ResonantSynth_artefacts/Release/VST3/Resonant Synth.vst3"
+      - name: Package (unsigned)
+        run: |
+          mkdir -p package
+          cp -R "build/plugin/ResonantSynth_artefacts/Release/VST3/Resonant Synth.vst3" package/
+          cp "build/plugin/ResonantSynth_artefacts/Release/Standalone/Resonant Synth" package/
+          cp build/render/resonant-render package/
+          cp packaging/INSTALL-linux.txt package/INSTALL.txt
+          cp LICENSE package/
+          cp plugin/LICENSE package/LICENSE-plugin-AGPLv3.txt
+          # Zip here: upload-artifact drops Unix permissions (executables would lose +x)
+          (cd package && zip -qry ../resonant-synth-linux.zip .)
+          unzip -Z resonant-synth-linux.zip | grep -E '^-rwx.* resonant-render$'
+          unzip -Z resonant-synth-linux.zip | grep -E '^-rwx.* Resonant Synth$'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resonant-synth-linux
+          path: resonant-synth-linux.zip
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pluginval-linux
+          path: pluginval-log
+          if-no-files-found: ignore
+
+  macos:
+    if: >-
+      !github.event.repository.private || startsWith(github.ref, 'refs/tags/v') ||
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.pull_request.labels.*.name, 'full-ci')
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure (universal binary, arm64 + x86_64)
+        run: cmake -S . -B build -DRESONANT_PLUGIN=ON -DRESONANT_TEST=ON -DRESONANT_COPY_PLUGIN=ON
+      - name: Build
+        run: cmake --build build -j4
+      - name: Core tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Render smoke test
+        run: ./build/render/resonant-render --events fixtures/phrase.json --out phrase.wav && test -s phrase.wav
+      - name: auval (AU)
+        run: |
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          auval -v aumu Rsnt Ctmp
+      - name: pluginval (VST3 and AU, strictness 10)
+        run: |
+          curl -fsSL -o pluginval.zip "https://github.com/Tracktion/pluginval/releases/download/${PLUGINVAL_VERSION}/pluginval_macOS.zip"
+          unzip -q pluginval.zip
+          pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --validate-in-process --output-dir pluginval-log \
+            "build/plugin/ResonantSynth_artefacts/Release/VST3/Resonant Synth.vst3"
+          pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --validate-in-process --output-dir pluginval-log \
+            "$HOME/Library/Audio/Plug-Ins/Components/Resonant Synth.component"
+      - name: Package (unsigned)
+        run: |
+          mkdir -p package
+          cp -R "build/plugin/ResonantSynth_artefacts/Release/VST3/Resonant Synth.vst3" package/
+          cp -R "build/plugin/ResonantSynth_artefacts/Release/AU/Resonant Synth.component" package/
+          cp -R "build/plugin/ResonantSynth_artefacts/Release/Standalone/Resonant Synth.app" package/
+          cp build/render/resonant-render package/
+          cp packaging/INSTALL-macos.txt package/INSTALL.txt
+          cp LICENSE package/
+          cp plugin/LICENSE package/LICENSE-plugin-AGPLv3.txt
+          # Zip here: upload-artifact drops Unix permissions (the app would not launch)
+          ditto -c -k --norsrc package resonant-synth-macos.zip
+          unzip -Z resonant-synth-macos.zip | grep -E '^-rwx.* Resonant Synth.app/Contents/MacOS/Resonant Synth$'
+          unzip -Z resonant-synth-macos.zip | grep -E '^-rwx.* resonant-render$'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resonant-synth-macos
+          path: resonant-synth-macos.zip
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pluginval-macos
+          path: pluginval-log
+          if-no-files-found: ignore
+
+  windows:
+    if: >-
+      !github.event.repository.private || startsWith(github.ref, 'refs/tags/v') ||
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.pull_request.labels.*.name, 'full-ci')
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure (MSVC, x64)
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DRESONANT_PLUGIN=ON -DRESONANT_TEST=ON
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Core tests
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Render smoke test
+        shell: pwsh
+        run: |
+          .\build\render\Release\resonant-render.exe --events fixtures\phrase.json --out phrase.wav
+          if ($LASTEXITCODE -ne 0 -or (Get-Item phrase.wav).Length -eq 0) { exit 1 }
+      - name: pluginval (VST3, strictness 10)
+        shell: pwsh
+        run: |
+          Invoke-WebRequest "https://github.com/Tracktion/pluginval/releases/download/$env:PLUGINVAL_VERSION/pluginval_Windows.zip" -OutFile pluginval.zip
+          Expand-Archive pluginval.zip -DestinationPath .
+          # pluginval.exe is a GUI application: PowerShell only waits for it with
+          # Start-Process -Wait. Without it the step went green halfway through (seen in Spectrolith).
+          $arguments = @('--strictness-level', '10', '--validate-in-process', '--output-dir', 'pluginval-log',
+                         '"build\plugin\ResonantSynth_artefacts\Release\VST3\Resonant Synth.vst3"')
+          $p = Start-Process -FilePath (Resolve-Path .\pluginval.exe) -ArgumentList $arguments -Wait -PassThru -NoNewWindow `
+                 -RedirectStandardOutput pluginval-out.txt -RedirectStandardError pluginval-err.txt
+          Get-Content pluginval-out.txt, pluginval-err.txt
+          if ($null -ne $p.ExitCode -and $p.ExitCode -ne 0) { Write-Error "pluginval exit code $($p.ExitCode)"; exit 1 }
+          if (-not (Select-String -Path pluginval-out.txt -Pattern '^SUCCESS' -Quiet)) { Write-Error 'pluginval did not complete the validation'; exit 1 }
+      - name: Package (unsigned)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force package | Out-Null
+          Copy-Item -Recurse "build\plugin\ResonantSynth_artefacts\Release\VST3\Resonant Synth.vst3" package\
+          Copy-Item "build\plugin\ResonantSynth_artefacts\Release\Standalone\Resonant Synth.exe" package\
+          Copy-Item build\render\Release\resonant-render.exe package\
+          Copy-Item packaging\INSTALL-windows.txt package\INSTALL.txt
+          Copy-Item LICENSE package\
+          Copy-Item plugin\LICENSE package\LICENSE-plugin-AGPLv3.txt
+          Compress-Archive -Path package\* -DestinationPath resonant-synth-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resonant-synth-windows
+          path: resonant-synth-windows.zip
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pluginval-windows
+          path: pluginval-log
+          if-no-files-found: ignore
+
+  # On a v* tag (for example v0.1.0): publish a release with the three packages.
+  # A tag whose name contains "-" (v0.1.0-beta.1) becomes a pre-release.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, macos, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: resonant-synth-*
+      - name: Name the archives
+        run: |
+          for d in resonant-synth-linux resonant-synth-macos resonant-synth-windows; do
+            mv "$d/$d.zip" "$d-${GITHUB_REF_NAME}.zip"
+          done
+          sha256sum resonant-synth-*-"$GITHUB_REF_NAME".zip > SHA256SUMS.txt
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=""
+          case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
+          sed "s/VERSION/${GITHUB_REF_NAME}/g" packaging/release-notes.md > notes.md
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --notes-file notes.md --generate-notes \
+            $prerelease --title "Resonant Synth $GITHUB_REF_NAME" resonant-synth-*-"$GITHUB_REF_NAME".zip SHA256SUMS.txt
