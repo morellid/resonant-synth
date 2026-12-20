@@ -9,6 +9,8 @@ namespace {
 // Mutually prime-ish lengths so the echoes do not line up into a pitch.
 constexpr std::array<float, Reverb::kLines> kLengthMs{29.7f, 37.1f, 41.1f, 43.7f, 53.3f, 59.9f, 67.7f, 73.1f};
 constexpr float kPredelayMs = 12.0f;
+constexpr float kReferenceT60 = 2.2f;  // the default decay keeps unity send
+constexpr float kTiny = 1e-15f;        // below this the tail is flushed to zero
 
 // In-place 8-point Walsh-Hadamard transform, scaled to stay lossless.
 void hadamard(std::array<float, Reverb::kLines>& v) {
@@ -64,6 +66,9 @@ void Reverb::updateCoefficients() {
         // Each pass through a line must lose its share of 60 dB over t60.
         gain_[n] = static_cast<float>(std::pow(10.0, -3.0 * length_[n] / (std::max(t60_, 0.05f) * sampleRate_)));
     }
+    // Wet energy grows with the decay time; scale the send so a long reverb is
+    // longer, not louder.
+    inputGain_ = std::min(1.0f, std::sqrt(kReferenceT60 / std::max(t60_, 0.05f)));
     const double cutoff = 1500.0 * std::pow(9000.0 / 1500.0, static_cast<double>(tone_));
     lpCoef_ = static_cast<float>(std::exp(-2.0 * 3.14159265358979 * cutoff / sampleRate_));
 }
@@ -82,6 +87,9 @@ void Reverb::process(const float* inL, const float* inR, float* outL, float* out
             const auto n = static_cast<std::size_t>(k);
             const float out = lines_[n][static_cast<std::size_t>(pos_[n])];
             lp_[n] = out + lpCoef_ * (lp_[n] - out);  // damping inside the loop
+            // Flush the dying tail: subnormals are a slow path on x86, and
+            // WebAssembly cannot switch them off.
+            if (std::fabs(lp_[n]) < kTiny) lp_[n] = 0.0f;
             v[n] = lp_[n] * gain_[n];
         }
         float wl = 0, wr = 0;
@@ -92,7 +100,7 @@ void Reverb::process(const float* inL, const float* inR, float* outL, float* out
         hadamard(v);
         for (int k = 0; k < kLines; ++k) {
             const auto n = static_cast<std::size_t>(k);
-            const float in = (k % 2 == 0) ? l : r;
+            const float in = ((k % 2 == 0) ? l : r) * inputGain_;
             lines_[n][static_cast<std::size_t>(pos_[n])] = v[n] + in;
             pos_[n] = (pos_[n] + 1) % length_[n];
         }

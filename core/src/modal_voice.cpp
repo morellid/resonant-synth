@@ -49,6 +49,7 @@ void ModalVoice::kill() {
     fade_ = 1.0f;
     fadeStep_ = 0;
     pendingNote_ = -1;
+    pendingRelease_ = -1;
 }
 
 void ModalVoice::strike(int note, float velocity, const VoiceParams& p, unsigned long long age) {
@@ -64,6 +65,7 @@ void ModalVoice::strike(int note, float velocity, const VoiceParams& p, unsigned
         pendingNote_ = note;
         pendingVelocity_ = velocity;
         pendingParams_ = p;
+        pendingRelease_ = -1;
         if (state_ != State::Fading) {
             state_ = State::Fading;
             fadeStep_ = 1.0f / (kStealFadeMs * 0.001f * static_cast<float>(sampleRate_));
@@ -81,6 +83,7 @@ void ModalVoice::begin(int note, float velocity, const VoiceParams& p) {
     fade_ = 1.0f;
     fadeStep_ = 0;
     pendingNote_ = -1;
+    pendingRelease_ = -1;
     excite(velocity, p);
 }
 
@@ -185,6 +188,10 @@ void ModalVoice::excite(float velocity, const VoiceParams& p) {
 }
 
 void ModalVoice::release(float releaseSeconds) {
+    if (state_ == State::Fading) {
+        pendingRelease_ = releaseSeconds;  // applied once the pending note starts
+        return;
+    }
     if (state_ != State::Sounding) return;
     state_ = State::Releasing;
     damperCoef_ = t60ToRadius(releaseSeconds, sampleRate_);
@@ -235,8 +242,9 @@ void ModalVoice::render(float* left, float* right, int numSamples) {
             outR *= fade_;
             fade_ -= fadeStep_;
             if (fade_ <= 0.0f) {
-                const int note = pendingNote_;
-                begin(note, pendingVelocity_, pendingParams_);
+                const float pendingRelease = pendingRelease_;
+                begin(pendingNote_, pendingVelocity_, pendingParams_);
+                if (pendingRelease >= 0) release(pendingRelease);
             }
         }
         left[i] += outL;

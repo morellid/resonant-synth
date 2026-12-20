@@ -85,6 +85,7 @@ private:
     int pendingNote_ = -1;
     float pendingVelocity_ = 0;
     VoiceParams pendingParams_{};
+    float pendingRelease_ = -1;  // a note-off that arrived during the fade (s), or -1
 };
 
 } // namespace resonant

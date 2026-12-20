@@ -30,7 +30,7 @@ private:
     std::array<std::vector<float>, kLines> lines_;
     std::array<int, kLines> length_{}, pos_{};
     std::array<float, kLines> gain_{}, lp_{};
-    float lpCoef_ = 0;
+    float lpCoef_ = 0, inputGain_ = 1;
     std::vector<float> predelayL_, predelayR_;
     int predelayPos_ = 0;
 };

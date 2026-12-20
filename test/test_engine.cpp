@@ -257,3 +257,63 @@ TEST_CASE("Parameters clamp to their range and resolve by id") {
     CHECK(paramFromId("reverb_mix") == Param::ReverbMix);
     CHECK(paramFromId("nope") == Param::Count);
 }
+
+// Found in review: each of these failed before its fix.
+
+TEST_CASE("A note-off during the steal fade still releases the new note") {
+    const double sr = 48000.0;
+    Engine e = makeEngine(sr, 1);
+    render(e, sr, 3.0, {{0.0, [](Engine& en) { en.noteOn(55, 1.0f); }},
+                        {0.2, [](Engine& en) { en.noteOn(67, 1.0f); }},
+                        {0.201, [](Engine& en) { en.noteOff(67); }}});
+    CHECK(e.activeVoices() == 0);
+}
+
+TEST_CASE("Level automation glides even when the host sends 1-sample chunks") {
+    const double sr = 48000.0;
+    Engine e = makeQuietEngine(sr);
+    auto ring = render(e, sr, 0.2, {{0.0, [](Engine& en) { en.noteOn(60, 1.0f); }}});
+    const float baseline = maxSecondDiff(ring.l, ring.l.size() / 2);
+    e.setParam(Param::Level, spec(Param::Level).max);
+    std::vector<float> l(ring.l.end() - 2, ring.l.end()), r(2);  // continue from the ringing
+    l.resize(66);
+    r.resize(66);
+    for (std::size_t i = 2; i < 66; ++i) e.process(&l[i], &r[i], 1);
+    CHECK(maxSecondDiff(l) < 3.0f * baseline);
+}
+
+TEST_CASE("The reverb tail ends in exact silence, not in denormals") {
+    const double sr = 48000.0;
+    Engine e;
+    e.prepare(sr);
+    e.setParam(Param::ReverbMix, 1.0f);
+    render(e, sr, 0.1, {{0.0, [](Engine& en) { en.noteOn(60, 1.0f); }},
+                        {0.05, [](Engine& en) { en.allNotesOff(); }}});
+    render(e, sr, 40.0);
+    auto after = render(e, sr, 0.5);
+    CHECK(peak(after.l) == 0.0f);
+    CHECK(peak(after.r) == 0.0f);
+}
+
+TEST_CASE("Long, bright reverb and fast rolls stay below full scale") {
+    const double sr = 48000.0;
+    SUBCASE("full-velocity chord, longest reverb") {
+        Engine e;
+        e.prepare(sr);
+        e.setParam(Param::ReverbMix, 1.0f);
+        e.setParam(Param::ReverbDecay, 12.0f);
+        e.setParam(Param::ReverbTone, 1.0f);
+        std::vector<Event> ev;
+        for (int n : {48, 55, 60, 64, 67, 72}) ev.push_back({0.0, [n](Engine& en) { en.noteOn(n, 1.0f); }});
+        auto out = render(e, sr, 4.0, ev);
+        CHECK(std::max(peak(out.l), peak(out.r)) < 1.0f);
+    }
+    SUBCASE("two-note roll at full velocity") {
+        Engine e;
+        e.prepare(sr);
+        std::vector<Event> ev;
+        for (int i = 0; i < 40; ++i) ev.push_back({0.065 * i, [i](Engine& en) { en.noteOn(i % 2 ? 49 : 56, 1.0f); }});
+        auto out = render(e, sr, 3.0, ev);
+        CHECK(std::max(peak(out.l), peak(out.r)) < 1.0f);
+    }
+}

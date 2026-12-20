@@ -50,8 +50,8 @@ private:
     Reverb reverb_;
     static constexpr int kChunk = 256;     // internal block: fixed scratch, any host size
     std::array<float, kChunk> wetL_{}, wetR_{};
-    float levelGain_ = 0.25f;              // smoothed
-    float mix_ = 0.2f;                     // smoothed
+    float levelGain_ = 0.25f, dryGain_ = 1.0f, wetGain_ = 0.0f;  // smoothed per sample
+    float smoothCoef_ = 0.998f;
 };
 
 } // namespace resonant

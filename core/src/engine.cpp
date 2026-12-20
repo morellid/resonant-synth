@@ -23,7 +23,9 @@ void Engine::prepare(double sampleRate, int maxVoices) {
     reverb_.setDecay(param(Param::ReverbDecay));
     reverb_.setTone(param(Param::ReverbTone));
     levelGain_ = std::pow(10.0f, param(Param::Level) / 20.0f);
-    mix_ = param(Param::ReverbMix);
+    dryGain_ = std::cos(param(Param::ReverbMix) * 1.5707963f);
+    wetGain_ = std::sin(param(Param::ReverbMix) * 1.5707963f);
+    smoothCoef_ = static_cast<float>(std::exp(-1.0 / (0.01 * sampleRate)));
 }
 
 void Engine::setParam(Param p, float value) {
@@ -96,11 +98,26 @@ int Engine::activeVoices() const {
     return n;
 }
 
+namespace {
+// Transparent below 0.8 (about -2 dBFS); above, a smooth knee that never
+// reaches 1. A safety net for wet patches and fast rolls, not a sound.
+float softCeiling(float x) {
+    constexpr float knee = 0.8f, room = 1.0f - knee;
+    const float a = std::fabs(x);
+    if (a <= knee) return x;
+    const float over = (a - knee) / room;
+    return std::copysign(knee + room * over / (1.0f + over), x);
+}
+} // namespace
+
 void Engine::process(float* left, float* right, int numSamples) {
     reverb_.setDecay(param(Param::ReverbDecay));
     reverb_.setTone(param(Param::ReverbTone));
     const float targetGain = std::pow(10.0f, param(Param::Level) / 20.0f);
-    const float targetMix = param(Param::ReverbMix);
+    // Equal-power dry/wet, so turning the space up does not just turn it louder.
+    const float mix = param(Param::ReverbMix);
+    const float targetDry = std::cos(mix * 1.5707963f);
+    const float targetWet = std::sin(mix * 1.5707963f);
 
     for (int start = 0; start < numSamples; start += kChunk) {
         const int n = std::min(kChunk, numSamples - start);
@@ -113,18 +130,14 @@ void Engine::process(float* left, float* right, int numSamples) {
         // Reverb runs even at mix 0, so its tail is ready when the mix comes up.
         reverb_.process(l, r, wetL_.data(), wetR_.data(), n);
 
-        // Level and mix glide across the chunk so automation does not zipper.
-        const float step = (targetGain - levelGain_) / static_cast<float>(n);
-        const float mixStep = (targetMix - mix_) / static_cast<float>(n);
         for (int j = 0; j < n; ++j) {
-            levelGain_ += step;
-            mix_ += mixStep;
-            // Equal-power dry/wet, so turning the space up does not just turn it louder.
-            const float dryGain = std::cos(mix_ * 1.5707963f);
-            const float wetGain = std::sin(mix_ * 1.5707963f);
+            // Glide over ~10 ms whatever the chunk size, so automation never steps.
+            levelGain_ = targetGain + smoothCoef_ * (levelGain_ - targetGain);
+            dryGain_ = targetDry + smoothCoef_ * (dryGain_ - targetDry);
+            wetGain_ = targetWet + smoothCoef_ * (wetGain_ - targetWet);
             const auto s = static_cast<std::size_t>(j);
-            l[j] = (l[j] * dryGain + wetL_[s] * wetGain) * levelGain_;
-            r[j] = (r[j] * dryGain + wetR_[s] * wetGain) * levelGain_;
+            l[j] = softCeiling((l[j] * dryGain_ + wetL_[s] * wetGain_) * levelGain_);
+            r[j] = softCeiling((r[j] * dryGain_ + wetR_[s] * wetGain_) * levelGain_);
         }
     }
 }
