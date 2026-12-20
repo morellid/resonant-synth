@@ -1,0 +1,31 @@
+Resonant Synth for macOS (Apple Silicon and Intel, macOS 11 or later)
+=====================================================================
+
+These files are NOT signed or notarized by Apple. macOS blocks them until
+you remove the quarantine flag (step 2). Without that step macOS says the
+app "is damaged" or "cannot be opened", and your DAW may silently skip
+the plug-in.
+
+1. Copy the files:
+   - Resonant Synth.app        -> /Applications
+   - Resonant Synth.vst3       -> ~/Library/Audio/Plug-Ins/VST3/
+   - Resonant Synth.component  -> ~/Library/Audio/Plug-Ins/Components/   (AU: Logic, GarageBand, Live)
+   - resonant-render           -> anywhere (optional command-line renderer)
+   In Finder use Go > Go to Folder... and paste the path. Create the folder if it is missing.
+
+2. Open Terminal and run:
+
+   xattr -dr com.apple.quarantine "/Applications/Resonant Synth.app" \
+     ~/Library/Audio/Plug-Ins/VST3/"Resonant Synth.vst3" \
+     ~/Library/Audio/Plug-Ins/Components/"Resonant Synth.component"
+
+3. Restart your DAW and rescan plug-ins. Resonant Synth is an instrument
+   from the maker "Controtempo".
+
+More: https://morellid.github.io/resonant-synth/
+
+---------------------------------------------------------------------
+Italiano: copia i file nelle cartelle indicate al punto 1, esegui il
+comando del punto 2 nel Terminale (toglie il blocco di macOS sui file
+non firmati e non notarizzati), poi riavvia il DAW e rifai la scansione
+dei plugin. Guida: https://morellid.github.io/resonant-synth/it/

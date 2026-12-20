@@ -1,0 +1,27 @@
+Resonant Synth for Windows 10 and 11 (64-bit)
+=============================================
+
+These files are NOT signed. Windows may block them: unblock them first.
+
+1. BEFORE extracting: right-click the downloaded zip > Properties >
+   tick "Unblock" > OK, then extract it.
+
+2. Copy the files:
+   - Resonant Synth.vst3        -> C:\Program Files\Common Files\VST3\
+     (it is a FOLDER: copy the whole folder; accept the admin prompt)
+   - Resonant Synth.exe         -> anywhere (standalone app)
+   - resonant-render.exe        -> anywhere (optional command-line renderer)
+
+3. Restart your DAW and rescan plug-ins. Resonant Synth is an instrument
+   from the maker "Controtempo".
+
+When you start Resonant Synth.exe, SmartScreen may say "Windows protected
+your PC": click "More info" > "Run anyway".
+
+More: https://morellid.github.io/resonant-synth/
+
+---------------------------------------------------------------------
+Italiano: sblocca lo zip (Proprieta > Annulla blocco) prima di estrarlo,
+copia la cartella Resonant Synth.vst3 in C:\Program Files\Common Files\VST3\,
+riavvia il DAW e rifai la scansione. Se SmartScreen avvisa: "Ulteriori
+informazioni" > "Esegui comunque".
