@@ -161,3 +161,10 @@ nav .lang { font-family: var(--mono); font-size: 13px; border: 1px solid var(--l
 @media (max-width: 900px) { .sounds, .prose .sounds { grid-template-columns: minmax(0, 1fr); } }
 .sound.wide { grid-column: 1 / -1; }
 .prose .sound { margin: 0; }
+
+/* Fireflies: slow drift and breathing glow, each on its own clock. Still for reduced motion. */
+.fireflies .ff { transform-box: fill-box; transform-origin: center; animation: ff-glow var(--g) ease-in-out var(--d) infinite alternate, ff-drift var(--m) ease-in-out var(--d) infinite alternate; }
+@keyframes ff-glow { from { opacity: 1; } to { opacity: 0.35; } }
+@keyframes ff-drift { from { transform: translate(0, 0); } to { transform: translate(var(--x), var(--y)); } }
+.hero-mark .logo circle:first-child { animation: ff-glow 7s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .fireflies .ff, .hero-mark .logo circle:first-child { animation: none; } }
