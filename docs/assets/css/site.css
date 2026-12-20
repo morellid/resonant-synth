@@ -162,9 +162,15 @@ nav .lang { font-family: var(--mono); font-size: 13px; border: 1px solid var(--l
 .sound.wide { grid-column: 1 / -1; }
 .prose .sound { margin: 0; }
 
-/* Fireflies: slow drift and breathing glow, each on its own clock. Still for reduced motion. */
-.fireflies .ff { transform-box: fill-box; transform-origin: center; animation: ff-glow var(--g) ease-in-out var(--d) infinite alternate, ff-drift var(--m) ease-in-out var(--d) infinite alternate; }
-@keyframes ff-glow { from { opacity: 1; } to { opacity: 0.35; } }
-@keyframes ff-drift { from { transform: translate(0, 0); } to { transform: translate(var(--x), var(--y)); } }
+/* Fireflies: each wanders slowly along its own loop (about 30 px) and glows on its own clock.
+   --x/--y (a few px) set direction; the loop scales them 5x. Still for reduced motion. */
+.fireflies .ff { transform-box: fill-box; transform-origin: center; animation: ff-glow var(--g) ease-in-out var(--d) infinite, ff-drift calc(var(--m) * 2) ease-in-out var(--d) infinite; }
+@keyframes ff-glow { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
+@keyframes ff-drift {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(calc(var(--x) * 5), calc(var(--y) * -3)); }
+  50% { transform: translate(calc(var(--y) * 4), calc(var(--x) * 4)); }
+  75% { transform: translate(calc(var(--x) * -3), calc(var(--y) * 5)); }
+}
 .hero-mark .logo circle:first-child { animation: ff-glow 7s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .fireflies .ff, .hero-mark .logo circle:first-child { animation: none; } }
