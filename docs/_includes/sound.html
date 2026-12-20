@@ -1,0 +1,12 @@
+{%- assign t = site.data.t[page.lang] -%}
+{%- assign s = include.sound -%}
+{%- assign txt = s[page.lang] -%}
+<figure class="sound{% if include.wide %} wide{% endif %}">
+  <div class="sound-row">
+    <button class="play" type="button" aria-label="{{ t.play }}: {{ txt.name }}" data-play="{{ t.play }}" data-pause="{{ t.pause }}"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M6 4l10 6-10 6z"/><path class="i-pause" d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg></button>
+    <figcaption><b>{{ txt.name }}</b><span>{{ txt.note }}{% if txt.example %} · {{ txt.example }}{% endif %}</span></figcaption>
+  </div>
+  <div class="bar" aria-hidden="true"><i></i></div>
+  <audio preload="none" src="{{ '/assets/audio/' | append: s.file | relative_url }}"></audio>
+  {%- if include.params %}<p class="how">{{ txt.params }}</p>{% endif %}
+</figure>

@@ -1,0 +1,24 @@
+en:
+  listen: Listen
+  install: Install
+  guide: Guide
+  download: Download
+  footer: Free software. The plug-in and app link JUCE and are GNU AGPL v3; the sound engine is MIT. A Controtempo instrument, sibling of <a href="https://morellid.github.io/spectrolith/">Spectrolith</a>.
+  skip: Skip to content
+  other: Italiano
+  other_short: IT
+  play: Play
+  pause: Pause
+  license: Licences
+it:
+  listen: Ascolta
+  install: Installa
+  guide: Guida
+  download: Scarica
+  footer: Software libero. Il plugin e l'app usano JUCE e sono GNU AGPL v3; il motore sonoro è MIT. Uno strumento Controtempo, fratello di <a href="https://morellid.github.io/spectrolith/it/">Spectrolith</a>.
+  skip: Vai al contenuto
+  other: English
+  other_short: EN
+  play: Ascolta
+  pause: Pausa
+  license: Licenze

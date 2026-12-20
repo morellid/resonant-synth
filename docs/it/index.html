@@ -1,0 +1,94 @@
+---
+layout: default
+lang: it
+ref: home
+description: Resonant Synth è uno strumento a percussione originale con riverbero incorporato, nel tuo DAW o da solo. VST3, AU e Standalone, libero e open source.
+---
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Ogni nota, una lucciola.</h1>
+      <p class="lead">Luminosa quando la colpisci, sempre più tenue mentre si allontana. Resonant Synth è uno strumento a percussione quieto ed espressivo: un battente di feltro su una barra intonata, sedici parziali che si spengono ognuna a modo suo, un battimento lento nelle note gravi e un riverbero che lascia l'attacco in primo piano.</p>
+      <div class="actions">
+        <a class="btn primary" href="{{ site.releases }}">Scarica per macOS, Windows, Linux</a>
+        <a class="btn" href="{{ '/it/guide.html' | relative_url }}">Come si suona</a>
+      </div>
+      <p class="meta">VST3 · AU · Standalone · libero e open source</p>
+    </div>
+    <div class="hero-mark">{% include logo.svg %}</div>
+  </div>
+  {% include fireflies.svg %}
+</section>
+
+<section class="section" id="listen">
+  <div class="wrap">
+    <p class="eyebrow">Ascolta</p>
+    <h2>Come suona</h2>
+    <p class="intro">Nove suoni ottenuti solo cambiando i controlli, ognuno con un breve pezzo originale, direttamente dallo strumento senza altri effetti. La velocity cambia il timbro, non solo il volume: i colpi leggeri sono rotondi, quelli decisi fanno uscire le parziali acute e il contatto del battente.</p>
+    <div class="sounds">
+      {% include sound.html sound=site.data.sounds.full wide=true %}
+      {%- for s in site.data.sounds.demo -%}
+      {% include sound.html sound=s %}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="wrap">
+    <p class="eyebrow">Dentro</p>
+    <h2>Un piccolo modello fisico, non una libreria di campioni</h2>
+    <p class="intro">Ogni nota viene calcolata mentre suona a partire da pochi controlli, quindi risponde a come suoni e non ci sono campioni da scaricare.</p>
+    <div class="cards">
+      <div class="card">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 30l14-14"/><circle cx="26" cy="12" r="5"/><path d="M4 34h32"/></svg>
+        <h3>Battente di feltro, colpo di legno</h3>
+        <p>Hardness dice quanto è morbido il battente; Contact aggiunge il breve colpo del feltro sul legno. Insieme danno forma all'attacco: presente, mai un clic.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 32h32M4 24h24M4 16h14M4 8h7"/></svg>
+        <h3>Parziali che si separano</h3>
+        <p>Decay decide quanto suona la fondamentale, Damping quanto prima si spengono le parziali acute. Inharmonic sposta le parziali da una serie armonica, come una corda, verso una barra libera.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20c4-8 8-8 12 0s8 8 12 0 6-6 8-3"/></svg>
+        <h3>Uno spazio da regolare</h3>
+        <p>Un riverbero incorporato pensato per dare distanza senza impastare: quantità, durata e colore. Più lungo non vuol dire più forte, e si può spegnere per sentire la voce da sola.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">Formati</p>
+    <h2>Nel DAW, da solo o da riga di comando</h2>
+    <div class="formats">
+      <div class="format"><b>VST3</b><span>macOS, Windows, Linux</span></div>
+      <div class="format"><b>AU</b><span>macOS: Logic, GarageBand, Live</span></div>
+      <div class="format"><b>Standalone</b><span>App con ingresso MIDI e impostazioni audio</span></div>
+      <div class="format"><b>CLI</b><span><code>resonant-render</code>: suona una lista di note in un WAV</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">Per iniziare</p>
+    <h2>Tre passi fino alla prima nota</h2>
+    <div class="steps">
+      <div class="step"><h3>Scarica</h3><p>Prendi lo zip per il tuo sistema dall'<a href="{{ site.releases }}">ultima release</a>.</p></div>
+      <div class="step"><h3>Installa e sblocca</h3><p>Copia i plugin nelle loro cartelle e togli il blocco che macOS o Windows mettono sui file non firmati. <a href="{{ '/it/install.html' | relative_url }}">Passo per passo</a>.</p></div>
+      <div class="step"><h3>Suona</h3><p>Metti Resonant Synth su una traccia MIDI e suona, prima piano. <a href="{{ '/it/guide.html' | relative_url }}">Leggi la guida</a>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="callout">
+      <p><strong>Resonant Synth non è firmato né notarizzato da Apple, né firmato da Microsoft.</strong> Ogni pacchetto è compilato dalla CI pubblica a partire dal codice pubblico, ma la prima volta il sistema lo blocca. Un comando nel Terminale su macOS, due clic su Windows.</p>
+      <a class="btn" href="{{ '/it/install.html' | relative_url }}#aprirlo-su-macos">Come aprirlo</a>
+    </div>
+  </div>
+</section>

@@ -5,7 +5,7 @@ Working name for an original software instrument, playable as a VST3/AU in a DAW
 - [Product and sound requirements](docs/REQUIREMENTS.md) — intent, scope, acceptance and decisions.
 - [Contributor instructions](AGENTS.md) — shared instructions for Codex and Claude Code.
 
-**Status:** Phase 1, sound feasibility. One struck (modal) voice with a built-in reverb, a render CLI, analysis tools and a minimal plugin with generic controls. No Web build, sustained voice, designed UI, releases or Pages site yet.
+**Status:** Phase 1, sound feasibility. One struck (modal) voice with a built-in reverb, a render CLI, analysis tools and a minimal plugin with generic controls. No Web build, sustained voice or designed UI yet. Releases are built by CI on `v*` tags; the site source is in [docs/](docs/README.md).
 
 ## Parts
 
