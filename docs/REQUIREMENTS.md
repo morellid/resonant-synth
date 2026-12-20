@@ -49,10 +49,18 @@ Use the same short original MIDI fixture at matched perceived volume, with soft 
 - **Web:** on desktop Chrome, iPhone Safari and Android Chrome, start from a user gesture, play a short chord and scheduled game events, change a timbre parameter, test background/resume and mute, and exercise the polyphony cap alongside game audio. Record device/browser, sample rate and audible failures; no stuck notes or audible glitches in the smoke run.
 - **Across outputs:** use the same event fixture and document meaningful differences in attack, decay, pitch and parameter response. Use original/generated fixtures only. Establish quantitative performance thresholds on named devices before declaring a release ready.
 
-## 5. Open decisions — discuss before coding
+## 5. Decisions
 
-1. **One DSP core versus a shared spec with separate implementations.** Risk: divergence versus unnecessary toolchain and packaging. First settle the required parity and compare render evidence for one voice.
-2. **DSP/framework and licensing.** JUCE is familiar from Spectrolith, but choosing it, taking dependencies, reusing code or committing to a distribution license needs agreement. The Web output must be consumable from JavaScript; that does not decide between native Web Audio, an AudioWorklet, or a compiled core.
-3. **Minimum device range and performance budget.** Measure one patch on an actual target phone and Mac before choosing limits, voice count, or quality tiers.
-4. **Preset interchange, control names and automation stability.** Agree the minimum shared musical controls before freezing parameter IDs or storage formats.
-5. **Packaging, supported platforms beyond the first hosts, name, and release model.** Defer until the sound has been accepted. GitHub Pages is planned, not configured.
+Agreed with Davide on 2026-12-20:
+
+1. **One DSP core.** A JUCE-free C++17 core (`core/`) runs in the plugin, the render CLI and, compiled with Emscripten, in an AudioWorklet. Parity between targets comes from sharing the code, not from matching two implementations.
+2. **Licensing.** The core, render CLI, analysis tools and Web build are MIT, so games can embed the Web build freely. Only `plugin/` links JUCE and is AGPLv3.
+3. **Reverb is part of the core**, bypassable, the same on both targets: the browser has no DAW to add space.
+4. **Blueprint for custom instruments.** The project should also become a template for building new instruments on demand. The engine (voices, parameter table, render, plugin wrapper, Web build) stays separate from the voice from the start; the reusable template is extracted after the second instrument (the sustained pad), when it is clear what is really shared.
+5. **Listening aid.** An audio-capable model (Codex, `tools/listen.sh`) gives qualitative timbre feedback between iterations. It is fair on timbre and timing, unreliable on pitch; pitch and spectra are measured with code, and acceptance stays with Davide's ears.
+
+Still open:
+
+- **Minimum device range and performance budget.** Measure one patch on an actual target phone and Mac before choosing limits, voice count, or quality tiers.
+- **Preset interchange and parameter stability.** Parameter IDs in `core/include/resonant/params.h` are persisted by hosts from the first Live Set saved with the plugin: renaming one breaks saved Sets. Agree the shared musical controls before a release.
+- **Packaging, supported platforms beyond the first hosts, name, and release model.** Defer until the sound has been accepted. GitHub Pages is planned, not configured.

@@ -1,8 +1,45 @@
 # Resonant Synth
 
-Working name for an original software instrument, playable as a VST3 in a DAW and as a real-time JavaScript instrument in browser games.
+Working name for an original software instrument, playable as a VST3/AU in a DAW and as a real-time JavaScript instrument in browser games.
 
-- [Product and sound requirements](docs/REQUIREMENTS.md) — intent, scope, acceptance and open decisions.
+- [Product and sound requirements](docs/REQUIREMENTS.md) — intent, scope, acceptance and decisions.
 - [Contributor instructions](AGENTS.md) — shared instructions for Codex and Claude Code.
 
-**Status:** requirements only. No synth, releases, or GitHub Pages site yet.
+**Status:** Phase 1, sound feasibility. One struck (modal) voice with a built-in reverb, a render CLI, analysis tools and a minimal plugin with generic controls. No Web build, sustained voice, designed UI, releases or Pages site yet.
+
+## Parts
+
+| Part | Where | What it does |
+| --- | --- | --- |
+| Core | [core/](core/) | C++17, no dependencies, no allocation while playing. Voices, the modal voice, the reverb, and the one table of parameters ([params.h](core/include/resonant/params.h)) every target is generated from. MIT. |
+| Render CLI | [render/](render/) | Plays an event fixture through the core into a 48 kHz / 24-bit WAV. The fast loop for sound design. |
+| Plugin | [plugin/](plugin/) | JUCE wrapper: VST3, AU (macOS) and Standalone. AGPLv3. |
+| Analysis | [analysis/](analysis/) | Python (uv): loudness, suspected clicks, mono loss, level-matched copies for A/B, spectrograms, fixture to MIDI. |
+| Fixture | [fixtures/phrase.json](fixtures/phrase.json) | Original test phrase: soft and firm strikes across the register, chords, repeats, an exposed tail. |
+
+## Build
+
+CMake 3.22+, a C++17 compiler, [uv](https://docs.astral.sh/uv/) for the analysis tools. The plugin downloads JUCE 8 at the first configure (about 100 MB).
+
+```bash
+cmake -S . -B build -DRESONANT_PLUGIN=ON -DRESONANT_COPY_PLUGIN=ON
+cmake --build build -j8
+ctest --test-dir build --output-on-failure
+```
+
+`RESONANT_COPY_PLUGIN=ON` installs the plugin into `~/Library/Audio/Plug-Ins/` on macOS. Without `RESONANT_PLUGIN` only the core, tests and render CLI build (no JUCE).
+
+## Sound design loop
+
+```bash
+./build/render/resonant-render --events fixtures/phrase.json --out renders/try.wav --set decay=6 --set hardness=0.3
+cd analysis && uv run rsa metrics ../renders/try.wav
+uv run rsa match ../renders/a.wav ../renders/b.wav --lufs -20 --out ../renders/matched
+cd .. && tools/listen.sh "Compare a and b on timbre" renders/matched/a.wav renders/matched/b.wav
+```
+
+To compare against another instrument in Live, `uv run rsa midi ../fixtures/phrase.json --out ../renders/phrase.mid` gives the same events as a MIDI clip (120 BPM). Renders go in `renders/`, which git ignores: no audio in the repository.
+
+## Licence
+
+MIT, except [plugin/](plugin/), which links JUCE and is AGPLv3. See [LICENSE](LICENSE).
