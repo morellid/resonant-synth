@@ -1,0 +1,13 @@
+{
+ "name": "9-carillon",
+ "about": "Music box: small, bright, close",
+ "params": {
+  "hardness": 0.75,
+  "brightness": 0.8,
+  "inharmonic": 0.2,
+  "decay": 3,
+  "damping": 0.4,
+  "width": 0.3,
+  "reverb_mix": 0.25
+ }
+}

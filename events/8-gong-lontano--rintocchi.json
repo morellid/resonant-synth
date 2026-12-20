@@ -1,0 +1,24 @@
+{
+ "name": "8-gong-lontano--rintocchi",
+ "tail": 6.0,
+ "events": [
+  {
+   "t": 0,
+   "note": 36,
+   "vel": 0.787,
+   "dur": 8
+  },
+  {
+   "t": 7,
+   "note": 41,
+   "vel": 0.551,
+   "dur": 8
+  },
+  {
+   "t": 13,
+   "note": 31,
+   "vel": 0.866,
+   "dur": 10
+  }
+ ]
+}

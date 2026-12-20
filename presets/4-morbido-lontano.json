@@ -1,0 +1,16 @@
+{
+ "name": "4-morbido-lontano",
+ "about": "Soft and far: felt strike in a big dark room",
+ "params": {
+  "hardness": 0.1,
+  "brightness": 0.25,
+  "contact": 0.8,
+  "decay": 12,
+  "damping": 0.8,
+  "release": 3,
+  "reverb_mix": 0.6,
+  "reverb_decay": 8,
+  "reverb_tone": 0.1,
+  "width": 0.9
+ }
+}

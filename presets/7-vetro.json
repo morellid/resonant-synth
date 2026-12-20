@@ -1,0 +1,14 @@
+{
+ "name": "7-vetro",
+ "about": "Glass: very bright, ringing, velocity-sensitive",
+ "params": {
+  "hardness": 0.9,
+  "brightness": 0.95,
+  "inharmonic": 0.3,
+  "decay": 6,
+  "damping": 0.15,
+  "velocity_tone": 0.9,
+  "reverb_mix": 0.3,
+  "reverb_tone": 0.5
+ }
+}

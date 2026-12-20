@@ -1,0 +1,15 @@
+{
+ "name": "3-campane-inarmoniche",
+ "about": "Inharmonic bells: metallic partials, long tails",
+ "params": {
+  "hardness": 0.6,
+  "brightness": 0.65,
+  "inharmonic": 0.75,
+  "decay": 8,
+  "damping": 0.3,
+  "release": 3,
+  "reverb_mix": 0.35,
+  "reverb_decay": 5,
+  "width": 0.8
+ }
+}

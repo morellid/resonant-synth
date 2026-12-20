@@ -1,0 +1,14 @@
+{
+ "name": "6-legno-corto",
+ "about": "Short wood: dry, plucky, rhythmic",
+ "params": {
+  "hardness": 0.7,
+  "brightness": 0.55,
+  "decay": 0.8,
+  "damping": 0.95,
+  "inharmonic": 0.02,
+  "contact": 0.2,
+  "release": 0.2,
+  "reverb_mix": 0.1
+ }
+}

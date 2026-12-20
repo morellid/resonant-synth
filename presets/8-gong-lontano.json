@@ -1,0 +1,14 @@
+{
+ "name": "8-gong-lontano",
+ "about": "Distant gong: fully inharmonic, very long",
+ "params": {
+  "hardness": 0.4,
+  "brightness": 0.4,
+  "inharmonic": 1.0,
+  "decay": 18,
+  "damping": 0.2,
+  "release": 6,
+  "reverb_mix": 0.5,
+  "reverb_decay": 10
+ }
+}

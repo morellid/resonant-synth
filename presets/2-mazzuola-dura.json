@@ -1,0 +1,13 @@
+{
+ "name": "2-mazzuola-dura",
+ "about": "Hard mallet: firm, bright, short",
+ "params": {
+  "hardness": 0.85,
+  "brightness": 0.75,
+  "decay": 1.5,
+  "damping": 0.5,
+  "inharmonic": 0.05,
+  "release": 0.4,
+  "reverb_mix": 0.12
+ }
+}

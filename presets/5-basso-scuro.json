@@ -1,0 +1,13 @@
+{
+ "name": "5-basso-scuro",
+ "about": "Dark bass: round low end, little reverb",
+ "params": {
+  "hardness": 0.3,
+  "brightness": 0.2,
+  "decay": 2.5,
+  "damping": 0.85,
+  "inharmonic": 0.05,
+  "release": 1.5,
+  "reverb_mix": 0.15
+ }
+}
