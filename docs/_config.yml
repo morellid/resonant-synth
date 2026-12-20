@@ -1,0 +1,20 @@
+# Resonant Synth site: GitHub Pages' native Jekyll, no workflow.
+# Settings > Pages > Deploy from a branch > main, /docs
+title: Resonant Synth
+description: An original struck instrument with a built-in reverb. VST3, AU and Standalone. Free and open source.
+url: https://morellid.github.io
+baseurl: /resonant-synth
+repo: https://github.com/morellid/resonant-synth
+releases: https://github.com/morellid/resonant-synth/releases/latest
+# Analytics: cookieless PostHog on the EU cloud, same project as davidemorelli.it
+# and Spectrolith (filter by domain in Web analytics). Public project key (phc_...);
+# empty = no analytics script.
+posthog_key: phc_kUZf8Ggj7ryXraxCBioaNuEjVxTu4xzPfScsRJGwN9X5
+posthog_host: https://eu.i.posthog.com
+markdown: kramdown
+kramdown:
+  input: GFM
+  auto_ids: true
+exclude:
+  - README.md
+  - REQUIREMENTS.md

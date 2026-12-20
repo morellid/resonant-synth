@@ -1,0 +1,94 @@
+---
+layout: default
+lang: en
+ref: home
+description: Resonant Synth is an original struck instrument with a built-in reverb, for your DAW or on its own. VST3, AU and Standalone, free and open source.
+---
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Every note, a firefly.</h1>
+      <p class="lead">Bright when it is struck, dimmer as it drifts away. Resonant Synth is a quiet, expressive struck instrument: a felt mallet on a tuned bar, sixteen partials that each fade at their own pace, a slow beating in the low notes and a reverb that keeps the attack in front.</p>
+      <div class="actions">
+        <a class="btn primary" href="{{ site.releases }}">Download for macOS, Windows, Linux</a>
+        <a class="btn" href="{{ '/guide.html' | relative_url }}">How to play it</a>
+      </div>
+      <p class="meta">VST3 · AU · Standalone · free and open source</p>
+    </div>
+    <div class="hero-mark">{% include logo.svg %}</div>
+  </div>
+  {% include fireflies.svg %}
+</section>
+
+<section class="section" id="listen">
+  <div class="wrap">
+    <p class="eyebrow">Listen</p>
+    <h2>What it sounds like</h2>
+    <p class="intro">Nine sounds made only by changing its controls, each with a short original piece, straight out of the instrument with no other effects. Velocity changes the tone, not only the volume: soft strikes are round, firm ones bring out the upper partials and the mallet's contact.</p>
+    <div class="sounds">
+      {% include sound.html sound=site.data.sounds.full wide=true %}
+      {%- for s in site.data.sounds.demo -%}
+      {% include sound.html sound=s %}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="wrap">
+    <p class="eyebrow">Inside</p>
+    <h2>A small physical model, not a sample library</h2>
+    <p class="intro">Every note is computed as it plays from a handful of controls, so it responds to how you play and needs no samples to download.</p>
+    <div class="cards">
+      <div class="card">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 30l14-14"/><circle cx="26" cy="12" r="5"/><path d="M4 34h32"/></svg>
+        <h3>Felt mallet, wooden knock</h3>
+        <p>Hardness sets how soft the mallet is; Contact adds the short knock of felt on wood. Together they shape the attack: present, never clicky.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 32h32M4 24h24M4 16h14M4 8h7"/></svg>
+        <h3>Partials that fade apart</h3>
+        <p>Decay sets how long the fundamental rings, Damping how much sooner the upper partials die. Inharmonic moves the partials from a string-like series toward a free bar.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20c4-8 8-8 12 0s8 8 12 0 6-6 8-3"/></svg>
+        <h3>Space you can dial</h3>
+        <p>A built-in reverb tuned for distance without blur: mix, length and tone. Longer is not louder, and it can be switched off to hear the voice alone.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">Formats</p>
+    <h2>In your DAW, on its own, or from the command line</h2>
+    <div class="formats">
+      <div class="format"><b>VST3</b><span>macOS, Windows, Linux</span></div>
+      <div class="format"><b>AU</b><span>macOS: Logic, GarageBand, Live</span></div>
+      <div class="format"><b>Standalone</b><span>App with MIDI input and audio settings</span></div>
+      <div class="format"><b>CLI</b><span><code>resonant-render</code>: play a list of notes into a WAV</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">Get started</p>
+    <h2>Three steps to the first note</h2>
+    <div class="steps">
+      <div class="step"><h3>Download</h3><p>Get the zip for your system from the <a href="{{ site.releases }}">latest release</a>.</p></div>
+      <div class="step"><h3>Install and unblock</h3><p>Copy the plug-ins to their folders and lift the block macOS or Windows puts on unsigned files. <a href="{{ '/install.html' | relative_url }}">Step by step</a>.</p></div>
+      <div class="step"><h3>Play</h3><p>Put Resonant Synth on a MIDI track and play, softly first. <a href="{{ '/guide.html' | relative_url }}">Read the guide</a>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="callout">
+      <p><strong>Resonant Synth is not signed or notarized by Apple, nor signed by Microsoft.</strong> Every package is built by the public CI from the public source code, but the first time your system will block it. One Terminal command on macOS, two clicks on Windows.</p>
+      <a class="btn" href="{{ '/install.html' | relative_url }}#open-it-on-macos">How to open it</a>
+    </div>
+  </div>
+</section>
