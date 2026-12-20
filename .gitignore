@@ -1,0 +1,13 @@
+build/
+build-*/
+renders/
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.pytest_cache/
+pluginval-log/
+*.wav
+*.mid
+*.png
+.DS_Store

@@ -1,0 +1,259 @@
+// Core checks taken from docs/REQUIREMENTS.md (R5 and the struck-voice targets):
+// stable tuning, no clicks on repeated notes, release and stealing, bounded
+// polyphony, headroom, recovery after reset, velocity that changes tone.
+
+#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
+#include <doctest/doctest.h>
+
+#include "resonant/engine.h"
+
+#include <algorithm>
+#include <cmath>
+#include <functional>
+#include <vector>
+
+using namespace resonant;
+
+namespace {
+
+struct Stereo {
+    std::vector<float> l, r;
+};
+
+// Renders `seconds`, calling `at(sampleIndex)` hooks to inject events.
+struct Event {
+    double time;
+    std::function<void(Engine&)> apply;
+};
+
+Stereo render(Engine& e, double sampleRate, double seconds, std::vector<Event> events = {}) {
+    const auto total = static_cast<std::size_t>(seconds * sampleRate);
+    Stereo out{std::vector<float>(total), std::vector<float>(total)};
+    std::sort(events.begin(), events.end(), [](const Event& a, const Event& b) { return a.time < b.time; });
+    std::size_t pos = 0, next = 0;
+    while (pos < total) {
+        std::size_t until = total;
+        if (next < events.size()) until = std::min(total, static_cast<std::size_t>(events[next].time * sampleRate));
+        if (until > pos) {
+            e.process(out.l.data() + pos, out.r.data() + pos, static_cast<int>(until - pos));
+            pos = until;
+        }
+        while (next < events.size() && static_cast<std::size_t>(events[next].time * sampleRate) <= pos) {
+            events[next].apply(e);
+            ++next;
+        }
+        if (next >= events.size() && pos < total) {
+            e.process(out.l.data() + pos, out.r.data() + pos, static_cast<int>(total - pos));
+            pos = total;
+        }
+    }
+    return out;
+}
+
+Engine makeEngine(double sampleRate, int voices = 16) {
+    Engine e;
+    e.prepare(sampleRate, voices);
+    e.setParam(Param::ReverbMix, 0.0f);  // dry: these checks are about the voice
+    return e;
+}
+
+float peak(const std::vector<float>& x, std::size_t from = 0, std::size_t to = SIZE_MAX) {
+    float p = 0;
+    for (std::size_t i = from; i < std::min(to, x.size()); ++i) p = std::max(p, std::fabs(x[i]));
+    return p;
+}
+
+// Click checks turn the contact noise off: it is broadband by design and would
+// hide a discontinuity behind its own sample-to-sample jumps.
+Engine makeQuietEngine(double sampleRate, int voices = 16) {
+    Engine e = makeEngine(sampleRate, voices);
+    e.setParam(Param::Contact, 0.0f);
+    return e;
+}
+
+// A click is a discontinuity: it shows up in the second difference, which for
+// smooth partials is tiny ((2*pi*f/fs)^2 * amplitude) and for a step is the step.
+float maxSecondDiff(const std::vector<float>& x, std::size_t from = 2, std::size_t to = SIZE_MAX) {
+    float m = 0;
+    for (std::size_t i = std::max<std::size_t>(from, 2); i < std::min(to, x.size()); ++i)
+        m = std::max(m, std::fabs(x[i] - 2 * x[i - 1] + x[i - 2]));
+    return m;
+}
+
+// Frequency of the strongest component in [lo, hi] Hz (Hann-windowed Goertzel scan).
+double strongestFrequency(const std::vector<float>& x, double sampleRate, double lo, double hi, double step) {
+    double best = lo, bestMag = -1;
+    const std::size_t n = x.size();
+    for (double f = lo; f <= hi; f += step) {
+        const double w = 2.0 * M_PI * f / sampleRate;
+        const double c = 2.0 * std::cos(w);
+        double s1 = 0, s2 = 0;
+        for (std::size_t i = 0; i < n; ++i) {
+            const double win = 0.5 - 0.5 * std::cos(2.0 * M_PI * static_cast<double>(i) / static_cast<double>(n - 1));
+            const double s0 = x[i] * win + c * s1 - s2;
+            s2 = s1;
+            s1 = s0;
+        }
+        const double mag = s1 * s1 + s2 * s2 - c * s1 * s2;
+        if (mag > bestMag) {
+            bestMag = mag;
+            best = f;
+        }
+    }
+    return best;
+}
+
+// Share of energy in the first difference: higher means brighter.
+double brightnessIndex(const std::vector<float>& x, std::size_t from, std::size_t to) {
+    double e = 0, d = 0;
+    for (std::size_t i = from + 1; i < to; ++i) {
+        e += static_cast<double>(x[i]) * x[i];
+        const double dx = x[i] - x[i - 1];
+        d += dx * dx;
+    }
+    return d / e;
+}
+
+} // namespace
+
+TEST_CASE("A4 sounds at 440 Hz at 44.1 and 48 kHz") {
+    for (double sr : {44100.0, 48000.0}) {
+        Engine e = makeEngine(sr);
+        e.setParam(Param::Inharmonic, 0.0f);
+        e.setParam(Param::Decay, 10.0f);
+        auto out = render(e, sr, 1.0, {{0.0, [](Engine& en) { en.noteOn(69, 0.8f); }}});
+        CAPTURE(sr);
+        CHECK(strongestFrequency(out.l, sr, 420.0, 460.0, 0.1) == doctest::Approx(440.0).epsilon(0.001));
+    }
+}
+
+// Click checks compare a render with an event against the same render without
+// it. The voice is linear, so the difference is exactly what the event added:
+// a smooth new strike, a gradual damper, a short fade. A click would put a step
+// into that difference, which the second difference exposes at full size.
+std::vector<float> minus(const std::vector<float>& a, const std::vector<float>& b) {
+    std::vector<float> d(a.size());
+    for (std::size_t i = 0; i < a.size(); ++i) d[i] = a[i] - b[i];
+    return d;
+}
+
+TEST_CASE("Striking a ringing note again adds a clean strike, no click") {
+    const double sr = 48000.0;
+    auto strikeAt = [](double t) { return Event{t, [](Engine& en) { en.noteOn(60, 1.0f); }}; };
+    Engine a = makeQuietEngine(sr), b = makeQuietEngine(sr), c = makeQuietEngine(sr);
+    auto twice = render(a, sr, 1.0, {strikeAt(0.0), strikeAt(0.3)});
+    auto once = render(b, sr, 1.0, {strikeAt(0.0)});
+    auto fresh = render(c, sr, 1.0, {strikeAt(0.3)});  // the same strike from silence
+    const auto added = minus(twice.l, once.l);
+    // Not exactly equal: each strike jitters mallet and modes by a few percent.
+    CHECK(maxSecondDiff(added) <= 1.25f * maxSecondDiff(fresh.l));
+    CHECK(a.activeVoices() == 1);
+}
+
+TEST_CASE("Note-off and voice stealing do not click") {
+    const double sr = 48000.0;
+    const auto at = [&](double t) { return static_cast<std::size_t>(t * sr); };
+    const std::size_t window = at(0.003);
+    // A cut that lands on a zero crossing is only a kink; trying several phases
+    // makes sure at least one lands near a peak, where a cut is a full step.
+    const std::vector<double> times{0.1, 0.1011, 0.1023, 0.1037, 0.1049};
+
+    SUBCASE("the hardest damper") {
+        for (double t : times) {
+            CAPTURE(t);
+            Engine a = makeQuietEngine(sr), b = makeQuietEngine(sr);
+            a.setParam(Param::Release, 0.03f);
+            auto damped = render(a, sr, 0.3, {{0.0, [](Engine& en) { en.noteOn(67, 1.0f); }},
+                                              {t, [](Engine& en) { en.noteOff(67); }}});
+            auto ringing = render(b, sr, 0.3, {{0.0, [](Engine& en) { en.noteOn(67, 1.0f); }}});
+            const float level = peak(ringing.l, at(t) - window, at(t));
+            REQUIRE(level > 0.01f);
+            CHECK(maxSecondDiff(minus(damped.l, ringing.l), at(t), at(t) + window) < 0.05f * level);
+        }
+    }
+    SUBCASE("stealing the only voice mid-ring") {
+        for (double t : times) {
+            CAPTURE(t);
+            Engine a = makeQuietEngine(sr, 1), b = makeQuietEngine(sr, 1);
+            auto stolen = render(a, sr, 0.3, {{0.0, [](Engine& en) { en.noteOn(55, 1.0f); }},
+                                              {t, [](Engine& en) { en.noteOn(67, 1.0f); }}});
+            auto ringing = render(b, sr, 0.3, {{0.0, [](Engine& en) { en.noteOn(55, 1.0f); }}});
+            const float level = peak(ringing.l, at(t) - window, at(t));
+            REQUIRE(level > 0.01f);
+            // Only the fade-out window: the new strike starts once the old note is gone.
+            CHECK(maxSecondDiff(minus(stolen.l, ringing.l), at(t), at(t) + window - 2) < 0.05f * level);
+            CHECK(a.activeVoices() == 1);
+        }
+    }
+}
+
+TEST_CASE("Polyphony stays bounded and output stays finite") {
+    const double sr = 48000.0;
+    Engine e = makeEngine(sr, 8);
+    std::vector<Event> ev;
+    for (int i = 0; i < 40; ++i) ev.push_back({0.01 * i, [i](Engine& en) { en.noteOn(36 + i, 0.9f); }});
+    auto out = render(e, sr, 1.0, ev);
+    CHECK(e.activeVoices() <= 8);
+    for (float s : out.l) REQUIRE(std::isfinite(s));
+}
+
+TEST_CASE("Default patch leaves headroom on a full-velocity chord") {
+    const double sr = 48000.0;
+    Engine e;  // defaults, reverb included
+    e.prepare(sr);
+    std::vector<Event> ev;
+    for (int n : {48, 55, 60, 64, 67, 72}) ev.push_back({0.0, [n](Engine& en) { en.noteOn(n, 1.0f); }});
+    auto out = render(e, sr, 3.0, ev);
+    CHECK(std::max(peak(out.l), peak(out.r)) < 0.71f);  // below -3 dBFS
+}
+
+TEST_CASE("Release ends the voice; reset silences everything at once") {
+    const double sr = 48000.0;
+    Engine e = makeEngine(sr);
+    auto out = render(e, sr, 3.0,
+                      {{0.0, [](Engine& en) { en.noteOn(60, 1.0f); }},
+                       {0.3, [](Engine& en) { en.allNotesOff(); }}});
+    CHECK(e.activeVoices() == 0);
+    CHECK(peak(out.l, out.l.size() - 4800) == 0.0f);  // dry: nothing left, not even reverb
+
+    Engine wet;
+    wet.prepare(sr);
+    wet.setParam(Param::ReverbMix, 1.0f);
+    render(wet, sr, 0.5, {{0.0, [](Engine& en) { en.noteOn(60, 1.0f); }}});
+    wet.reset();
+    auto after = render(wet, sr, 0.2);
+    CHECK(peak(after.l) == 0.0f);
+    CHECK(peak(after.r) == 0.0f);
+}
+
+TEST_CASE("Velocity changes tone, not only level") {
+    const double sr = 48000.0;
+    auto strike = [&](float vel) {
+        Engine e = makeEngine(sr);
+        auto out = render(e, sr, 0.3, {{0.0, [vel](Engine& en) { en.noteOn(60, vel); }}});
+        return brightnessIndex(out.l, 0, static_cast<std::size_t>(0.1 * sr));
+    };
+    CHECK(strike(1.0f) > 1.3 * strike(0.3f));
+}
+
+TEST_CASE("Longest reverb stays stable and decays") {
+    const double sr = 48000.0;
+    Engine e;
+    e.prepare(sr);
+    e.setParam(Param::ReverbMix, 1.0f);
+    e.setParam(Param::ReverbDecay, 12.0f);
+    e.setParam(Param::ReverbTone, 1.0f);
+    auto out = render(e, sr, 20.0, {{0.0, [](Engine& en) { en.noteOn(60, 1.0f); }},
+                                    {0.05, [](Engine& en) { en.allNotesOff(); }}});
+    for (float s : out.l) REQUIRE(std::isfinite(s));
+    const auto sec = static_cast<std::size_t>(sr);
+    CHECK(peak(out.l, out.l.size() - sec) < 0.1f * peak(out.l, 0, sec));
+}
+
+TEST_CASE("Parameters clamp to their range and resolve by id") {
+    Engine e;
+    e.setParam(Param::Decay, 1000.0f);
+    CHECK(e.param(Param::Decay) == spec(Param::Decay).max);
+    CHECK(paramFromId("reverb_mix") == Param::ReverbMix);
+    CHECK(paramFromId("nope") == Param::Count);
+}
