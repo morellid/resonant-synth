@@ -75,7 +75,7 @@ I suoni della demo, ognuno ottenuto cambiando solo pochi controlli. Parti da una
 
 ## Cosa manca ancora
 
-Questa è una versione iniziale. Non ci sono ancora pedale di risonanza, pitch bend né un elenco di preset, e la finestra usa i cursori generici dell'host invece di un'interfaccia disegnata. È prevista una versione Web per i giochi nel browser. Segui il [repository]({{ site.repo }}) per le novità.
+Questa è una versione iniziale. Non ci sono ancora pitch bend né un elenco di preset, e la finestra usa i cursori generici dell'host invece di un'interfaccia disegnata. Segui il [repository]({{ site.repo }}) per le novità.
 
 ## Il renderer da riga di comando
 

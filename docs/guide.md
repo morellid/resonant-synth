@@ -73,7 +73,7 @@ The sounds of the demo, each made only by changing a few controls. Start from a 
 
 ## Not there yet
 
-This is an early version. There is no sustain pedal, pitch bend or preset browser yet, and the window uses the host's generic sliders rather than a designed interface. A Web version for browser games is planned. Follow the [repository]({{ site.repo }}) for changes.
+This is an early version. There is no pitch bend or preset browser yet, and the window uses the host's generic sliders rather than a designed interface. Follow the [repository]({{ site.repo }}) for changes.
 
 ## The command-line renderer
 

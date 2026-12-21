@@ -277,5 +277,8 @@ jobs:
           prerelease=""
           case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
           sed "s/VERSION/${GITHUB_REF_NAME}/g" packaging/release-notes.md > notes.md
+          # What's new: the CHANGELOG.md section of this version, if there is one.
+          awk -v v="## ${GITHUB_REF_NAME}" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > changes.md
+          if [ -s changes.md ]; then printf '\n## What is new\n' >> notes.md; cat changes.md >> notes.md; fi
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --notes-file notes.md --generate-notes \
             $prerelease --title "Resonant Synth $GITHUB_REF_NAME" resonant-synth-*-"$GITHUB_REF_NAME".zip SHA256SUMS.txt
