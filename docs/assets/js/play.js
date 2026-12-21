@@ -14,6 +14,27 @@ let current = null; // selected preset button
 let octave = 4;
 let example = null; // { timer } while an example plays
 const sliders = new Map();
+const values = {}; // what the controls show; the synth gets them when it starts
+
+// The parameter table comes from the engine itself (the same wasm the worklet
+// runs), read here at load so the controls show before any sound is started.
+let specs = [];
+const tableReady = fetch(base + 'resonant.wasm')
+  .then((r) => r.arrayBuffer())
+  .then((bytes) => WebAssembly.instantiate(bytes, {}))
+  .then(({ instance }) => {
+    const ex = instance.exports;
+    ex._initialize();
+    const mem = new Uint8Array(ex.memory.buffer);
+    const cstr = (ptr) => { let s = ''; while (mem[ptr]) s += String.fromCharCode(mem[ptr++]); return s; };
+    specs = Array.from({ length: ex.rs_param_count() }, (_, i) => ({
+      id: cstr(ex.rs_param_id(i)), name: cstr(ex.rs_param_name(i)), unit: cstr(ex.rs_param_unit(i)),
+      min: ex.rs_param_min(i), max: ex.rs_param_max(i), default: ex.rs_param_default(i), log: ex.rs_param_log(i) === 1,
+    }));
+    buildControls();
+    applyPreset(current, false);
+  })
+  .catch((err) => status(`${root.dataset.failed} ${err.message}`));
 
 // --- audio ----------------------------------------------------------------
 function status(text) { $('status').textContent = text; }
@@ -26,13 +47,12 @@ function ensureAudio() {
   ctx = new AC({ latencyHint: 'interactive' });
   ctx.resume();
   status(root.dataset.loading);
-  starting = createResonantSynth(ctx, { wasmUrl: base + 'resonant.wasm', processorUrl: base + 'resonant-processor.js' })
+  starting = tableReady
+    .then(() => createResonantSynth(ctx, { wasmUrl: base + 'resonant.wasm', processorUrl: base + 'resonant-processor.js', params: values }))
     .then((s) => {
       synth = s;
       synth.connect(ctx.destination);
       synth.onvoices = (n) => status(`${n} / ${synth.maxVoices} ${root.dataset.voices}`);
-      buildControls();
-      applyPreset(current, false);
       $('start').hidden = true;
       status(root.dataset.ready);
       track('synth_start', { sample_rate: ctx.sampleRate });
@@ -59,18 +79,20 @@ function selectPreset(btn, user) {
   if (user) {
     const url = new URL(location.href);
     url.searchParams.set('sound', btn.dataset.id);
+    url.hash = location.pathname.endsWith('play.html') ? '' : '#play'; // the home page embeds the synth at #play
     history.replaceState(null, '', url);
   }
   applyPreset(btn, user);
 }
 
 function applyPreset(btn, user) {
-  if (!synth || !btn) return;
+  if (!btn) return;
   stopExample();
   const p = JSON.parse(btn.dataset.params || '{}') || {};
-  for (const spec of synth.params) {
+  for (const spec of specs) {
     const v = spec.id in p ? p[spec.id] : spec.default;
-    synth.setParam(spec.id, v);
+    values[spec.id] = v;
+    if (synth) synth.setParam(spec.id, v);
     sliders.get(spec.id)?.(v);
   }
   if (user) track('synth_sound', { sound: btn.dataset.id });
@@ -84,11 +106,21 @@ const wanted = new URLSearchParams(location.search).get('sound');
 selectPreset(presets.find((b) => b.dataset.id === wanted) || presets[0], false);
 if (wanted && presets.some((b) => b.dataset.id === wanted)) current.scrollIntoView({ block: 'center' });
 
+// On the home page each audio example loads its sound here, without leaving the page.
+document.querySelectorAll('a.live[data-sound]').forEach((a) => a.addEventListener('click', (e) => {
+  const btn = presets.find((b) => b.dataset.id === a.dataset.sound);
+  if (!btn) return;
+  e.preventDefault();
+  selectPreset(btn, true);
+  ensureAudio().catch(() => {});
+  root.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}));
+
 $('reset').addEventListener('click', () => applyPreset(current, false));
 
 // --- the example phrase of each sound, played live ------------------------
 function stopExample() {
-  if (!example) return;
+  if (!example || !synth) return;
   clearTimeout(example.timer);
   example = null;
   synth.cancelScheduled();
@@ -250,7 +282,7 @@ const fmt = (p, v) => {
 function buildControls() {
   const box = $('controls');
   box.innerHTML = '';
-  for (const p of synth.params) {
+  for (const p of specs) {
     const wrap = document.createElement('label');
     wrap.className = 'control';
     const name = document.createElement('span');
@@ -262,10 +294,11 @@ function buildControls() {
     const show = (v) => { input.value = toSlider(p, v); out.textContent = fmt(p, v); };
     input.addEventListener('input', () => {
       const v = fromSlider(p, Number(input.value));
-      synth.setParam(p.id, v);
+      values[p.id] = v;
+      if (synth) synth.setParam(p.id, v);
       out.textContent = fmt(p, v);
     });
-    show(synth.getParam(p.id));
+    show(values[p.id] ?? p.default);
     sliders.set(p.id, show);
     box.appendChild(wrap);
   }

@@ -11,7 +11,7 @@ description: Resonant Synth is an original struck instrument with a built-in rev
       <p class="lead">Bright when it is struck, dimmer as it drifts away. Resonant Synth is a quiet, expressive struck instrument: a felt mallet on a tuned bar, sixteen partials that each fade at their own pace, a slow beating in the low notes and a reverb that keeps the attack in front.</p>
       <div class="actions">
         <a class="btn primary" href="{{ site.releases }}">Download for macOS, Windows, Linux</a>
-        <a class="btn" href="{{ '/play.html' | relative_url }}">Play it in your browser</a>
+        <a class="btn" href="#play">Play it in your browser</a>
         <a class="btn" href="{{ '/guide.html' | relative_url }}">How to play it</a>
       </div>
       <p class="meta">VST3 · AU · Standalone · free and open source</p>
@@ -21,11 +21,13 @@ description: Resonant Synth is an original struck instrument with a built-in rev
   {% include fireflies.svg %}
 </section>
 
+{% include play.html home=true %}
+
 <section class="section" id="listen">
   <div class="wrap">
     <p class="eyebrow">Listen</p>
     <h2>What it sounds like</h2>
-    <p class="intro">Nine sounds made only by changing its controls, each with a short original piece, straight out of the instrument with no other effects. Velocity changes the tone, not only the volume: soft strikes are round, firm ones bring out the upper partials and the mallet's contact.</p>
+    <p class="intro">Nine sounds made only by changing its controls, each with a short original piece, straight out of the instrument with no other effects. Velocity changes the tone, not only the volume: soft strikes are round, firm ones bring out the upper partials and the mallet's contact. <em>Play it live</em> loads any of them into the synth above.</p>
     <div class="sounds">
       {% include sound.html sound=site.data.sounds.full wide=true %}
       {%- for s in site.data.sounds.demo -%}
