@@ -88,6 +88,49 @@ jobs:
           path: pluginval-log
           if-no-files-found: ignore
 
+  web:
+    # The core compiled to WebAssembly: parity with the native render, then the
+    # AudioWorklet and the demo in headless Chromium.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      EMSDK_VERSION: 7.0.5
+      PLAYWRIGHT_VERSION: 1.63.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Emscripten
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
+          "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
+      - name: Native render (reference)
+        run: |
+          cmake -S . -B build -DRESONANT_TEST=OFF
+          cmake --build build -j4 --target resonant-render
+          ./build/render/resonant-render --events fixtures/phrase.json --out native.wav
+          ./build/render/resonant-render --events fixtures/phrase.json --out native-preset.wav --preset test/presets/long-dark.json
+      - name: Build the Web target
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          emcmake cmake -S . -B build-web
+          cmake --build build-web -j4
+      - name: Parity with the native core
+        run: |
+          node web/test/parity.mjs build-web/web/dist/resonant.wasm native.wav
+          node web/test/parity.mjs build-web/web/dist/resonant.wasm native-preset.wav fixtures/phrase.json test/presets/long-dark.json
+      - name: Browser test (headless Chromium)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save "playwright@${PLAYWRIGHT_VERSION}"
+          npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node web/test/browser.mjs build-web/web/dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resonant-synth-web
+          path: build-web/web/dist
+
   macos:
     if: >-
       !github.event.repository.private || startsWith(github.ref, 'refs/tags/v') ||
