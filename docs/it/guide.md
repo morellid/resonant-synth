@@ -38,7 +38,7 @@ I nomi nella finestra del plugin sono in inglese.
 | Controllo | Intervallo | Default | Cosa fa |
 | --- | --- | --- | --- |
 | **Level** | −48 … +6 dB | −12 dB | Volume d'uscita. |
-| **Hardness** | 0 … 1 | 0,45 | Durezza del battente. Più alta: colpo più breve e brillante. Più bassa: feltro morbido. |
+| **Hardness** | 0 … 1 | 0,45 | Durezza del battente. Più alta: colpo più breve e brillante. Più bassa: feltro morbido. Il colpo segue l'altezza, così un battente morbido resta udibile anche negli acuti. |
 | **Brightness** | 0 … 1 | 0,5 | Quanto suonano forte le parziali acute rispetto alla fondamentale. |
 | **Velocity tone** | 0 … 1 | 0,7 | Quanto la velocity cambia il timbro. A 0 cambia solo il volume. |
 | **Contact** | 0 … 1 | 0,35 | Il breve colpo del battente che tocca la barra, mescolato all'attacco. |

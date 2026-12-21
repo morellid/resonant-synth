@@ -106,7 +106,13 @@ void ModalVoice::excite(float velocity, const VoiceParams& p) {
 
     // Contact time from 4 ms (felt) to 0.25 ms (hard), log-spaced. A raised
     // cosine of length T passes little above ~1/T, so this is the tone control.
-    const float contactSec = 0.004f * std::pow(0.25f / 4.0f, hardness);
+    // Contact time also follows the pitch: a fixed pulse that suits middle C
+    // filters the treble away (a soft patch lost 15 dB an octave up and ~30 dB
+    // at E6), while a real instrument's treble is voiced with lighter, harder
+    // hammers. So the pulse shortens up the keyboard and lengthens a little
+    // below, keeping the mallet's tone, relative to the note, even.
+    const float contactTrack = std::clamp(std::pow(261.6f / f0, 0.9f), 0.15f, 1.6f);
+    const float contactSec = 0.004f * std::pow(0.25f / 4.0f, hardness) * contactTrack;
     pulseLen_ = std::max(2, static_cast<int>(contactSec * sr));
     pulsePos_ = 0;
     pulseNorm_ = 2.0f / static_cast<float>(pulseLen_);  // raised cosine sums to len/2
