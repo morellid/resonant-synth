@@ -36,7 +36,7 @@ Resonant Synth plays up to 16 notes at a time. When you go beyond that, the olde
 | Control | Range | Default | What it does |
 | --- | --- | --- | --- |
 | **Level** | −48 … +6 dB | −12 dB | Output volume. |
-| **Hardness** | 0 … 1 | 0.45 | Mallet hardness. Higher: a shorter, brighter strike. Lower: soft felt. |
+| **Hardness** | 0 … 1 | 0.45 | Mallet hardness. Higher: a shorter, brighter strike. Lower: soft felt. The strike follows the pitch, so a soft mallet stays audible in the treble. |
 | **Brightness** | 0 … 1 | 0.5 | How loudly the upper partials ring compared with the fundamental. |
 | **Velocity tone** | 0 … 1 | 0.7 | How much velocity changes the tone. At 0 velocity only changes the level. |
 | **Contact** | 0 … 1 | 0.35 | The short knock of the mallet touching the bar, mixed in at the attack. |

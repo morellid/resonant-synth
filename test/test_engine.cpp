@@ -240,6 +240,23 @@ TEST_CASE("Velocity changes tone, not only level") {
     CHECK(strike(1.0f) > 1.3 * strike(0.3f));
 }
 
+TEST_CASE("A soft mallet stays audible up the keyboard") {
+    // A fixed contact pulse filtered the treble away: with a soft patch, C6
+    // peaked 15 dB under C4 and E7 23 dB under. The pulse now partly follows
+    // the pitch: a warm taper is wanted, a vanishing treble is not.
+    const double sr = 48000.0;
+    auto strike = [&](int note) {
+        Engine e = makeEngine(sr);
+        e.setParam(Param::Hardness, 0.15f);
+        e.setParam(Param::Contact, 0.0f);
+        auto out = render(e, sr, 0.1, {{0.0, [note](Engine& en) { en.noteOn(note, 0.5f); }}});
+        return 20.0 * std::log10(peak(out.l));
+    };
+    const double c4 = strike(60), c6 = strike(84), e7 = strike(100);
+    CHECK(std::fabs(c6 - c4) < 9.0);
+    CHECK(std::fabs(e7 - c4) < 16.0);
+}
+
 TEST_CASE("Longest reverb stays stable and decays") {
     const double sr = 48000.0;
     Engine e;
