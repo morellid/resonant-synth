@@ -5,7 +5,7 @@
 //  2. Real time: the demo page starts, plays a chord, holds the polyphony cap
 //     under a 40-note burst, and goes silent on panic, with no page errors.
 //
-//   node web/test/browser.mjs build-web/web/dist [fixtures/phrase.json]
+//   node web/test/browser.mjs build-web/web/dist [fixtures/phrase.json]   (fixtures/pedal.json checks the pedal too)
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -42,16 +42,16 @@ try {
   const b64 = await page.evaluate(async ({ fixture, SR }) => {
     const { createResonantSynth } = await import('./resonant-synth.js');
     let end = 0;
-    for (const e of fixture.events) end = Math.max(end, e.t + e.dur);
+    for (const e of fixture.events) end = Math.max(end, e.t + (e.dur ?? 0));
     end += fixture.tail ?? 4;
     const ctx = new OfflineAudioContext(2, Math.floor(end * SR), SR);
     const synth = await createResonantSynth(ctx);
     synth.connect(ctx.destination);
     // Same order as the render CLI: on and off pairs; the worklet sorts offs first.
-    synth.schedule(fixture.events.flatMap((e) => [
+    synth.schedule(fixture.events.flatMap((e) => ('pedal' in e ? [{ kind: 'sustain', down: e.pedal, time: e.t }] : [
       { kind: 'on', note: e.note, velocity: e.vel, time: e.t },
       { kind: 'off', note: e.note, time: e.t + e.dur },
-    ]));
+    ])));
     await synth.sync();
     const buf = await ctx.startRendering();
     const both = new Float32Array(buf.length * 2);

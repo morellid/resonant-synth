@@ -56,6 +56,8 @@ void ResonantProcessor::pullParameters() {
 void ResonantProcessor::handleMidi(const juce::MidiMessage& m) {
     if (m.isNoteOn()) engine_.noteOn(m.getNoteNumber(), m.getFloatVelocity());
     else if (m.isNoteOff()) engine_.noteOff(m.getNoteNumber());
+    else if (m.isSustainPedalOn()) engine_.setSustain(true);
+    else if (m.isSustainPedalOff()) engine_.setSustain(false);
     else if (m.isAllNotesOff()) engine_.allNotesOff();
     else if (m.isAllSoundOff()) engine_.reset();
 }

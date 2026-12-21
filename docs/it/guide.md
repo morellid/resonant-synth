@@ -50,8 +50,11 @@ I nomi nella finestra del plugin sono in inglese.
 | **Reverb mix** | 0 … 1 | 0,2 | Equilibrio tra suono diretto e riverbero. 0 lo spegne. |
 | **Reverb decay** | 0,3 … 12 s | 2,2 s | Durata della coda del riverbero. Più lungo non vuol dire più forte: la mandata è compensata perché il livello resti uguale. |
 | **Reverb tone** | 0 … 1 | 0,2 | Colore della coda: 0 scuro e lontano, 1 brillante. |
+| **Sympathetic** | 0 … 1 | 0,3 | Corde che risuonano con quello che suoni, come in un pianoforte: tutte quando il pedale di risonanza è giù, senza pedale solo quelle dei tasti tenuti. Un accordo ripetuto lascia un alone delle sue note sotto tutto ciò che si muove sopra. 0 le spegne. |
 
 </div>
+
+**Pedale di risonanza.** Lo strumento segue il pedale (MIDI CC64): finché è giù le note rilasciate continuano a suonare e tutte le corde simpatiche sono libere; sollevandolo si fermano, con il tempo di *Release*, le note dei tasti già lasciati. Nel browser lo stesso pedale è `synth.sustain(true)`.
 
 I nomi dei controlli e i loro identificativi interni non cambieranno, quindi un progetto salvato oggi si riapre con lo stesso suono nelle versioni future.
 

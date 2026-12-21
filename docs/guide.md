@@ -48,8 +48,11 @@ Resonant Synth plays up to 16 notes at a time. When you go beyond that, the olde
 | **Reverb mix** | 0 … 1 | 0.2 | Dry/wet balance of the built-in reverb. 0 switches it off. |
 | **Reverb decay** | 0.3 … 12 s | 2.2 s | Length of the reverb tail. Longer is not louder: the send is scaled so the level stays even. |
 | **Reverb tone** | 0 … 1 | 0.2 | Colour of the tail: 0 dark and distant, 1 bright. |
+| **Sympathetic** | 0 … 1 | 0.3 | Strings that ring along with what you play, as on a piano: all of them while the sustain pedal is down, only the held keys' strings without it. A repeated chord leaves a halo of its own notes under whatever moves on top. 0 switches them off. |
 
 </div>
+
+**Sustain pedal.** The instrument follows the sustain pedal (MIDI CC64): while it is down, released notes keep ringing and every sympathetic string is free; lifting it stops the notes whose keys are up, through *Release*. In the browser the same pedal is `synth.sustain(true)`.
 
 The control names and their internal IDs are fixed, so a project you save today opens with the same sound in later versions.
 

@@ -252,9 +252,18 @@ void ModalVoice::render(float* left, float* right, int numSamples) {
     }
 
     // End of the tail: total mode magnitude below -100 dB once the strike is over.
+    // Fast upper modes die long before the fundamental (above all with the
+    // pedal down); flush them before they turn denormal, which is slow on
+    // hosts and in WebAssembly, where nothing sets flush-to-zero.
     envelope_ = 0;
-    for (const auto& m : modes_) envelope_ += std::sqrt(m.zr * m.zr + m.zi * m.zi);
-    for (const auto& b : body_) envelope_ += std::sqrt(b.zr * b.zr + b.zi * b.zi);
+    for (auto& m : modes_) {
+        if (std::fabs(m.zr) < 1e-15f && std::fabs(m.zi) < 1e-15f) m.zr = m.zi = 0;
+        envelope_ += std::sqrt(m.zr * m.zr + m.zi * m.zi);
+    }
+    for (auto& b : body_) {
+        if (std::fabs(b.zr) < 1e-15f && std::fabs(b.zi) < 1e-15f) b.zr = b.zi = 0;
+        envelope_ += std::sqrt(b.zr * b.zr + b.zi * b.zi);
+    }
     if (pulsePos_ >= pulseLen_ && envelope_ < kSilence && state_ != State::Fading) kill();
 }
 

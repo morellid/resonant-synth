@@ -1,0 +1,215 @@
+{
+ "name": "pedal-v1",
+ "about": "Original test fixture (Davide's project): a stepwise line around A with a second line on the A minor triad, the sustain pedal held through each phrase and lifted in the breath after it. Times in seconds, velocity 0..1.",
+ "tail": 6.0,
+ "events": [
+  {
+   "t": 0.2,
+   "pedal": true
+  },
+  {
+   "t": 0.2,
+   "note": 69,
+   "vel": 0.45,
+   "dur": 0.56
+  },
+  {
+   "t": 0.2,
+   "note": 60,
+   "vel": 0.32,
+   "dur": 0.56
+  },
+  {
+   "t": 0.9,
+   "note": 67,
+   "vel": 0.45,
+   "dur": 0.56
+  },
+  {
+   "t": 0.9,
+   "note": 52,
+   "vel": 0.32,
+   "dur": 0.56
+  },
+  {
+   "t": 2.25,
+   "pedal": false
+  },
+  {
+   "t": 2.3,
+   "pedal": true
+  },
+  {
+   "t": 2.3,
+   "note": 69,
+   "vel": 0.45,
+   "dur": 0.56
+  },
+  {
+   "t": 2.3,
+   "note": 60,
+   "vel": 0.32,
+   "dur": 0.56
+  },
+  {
+   "t": 3.0,
+   "note": 67,
+   "vel": 0.45,
+   "dur": 0.56
+  },
+  {
+   "t": 3.0,
+   "note": 52,
+   "vel": 0.32,
+   "dur": 0.56
+  },
+  {
+   "t": 3.7,
+   "note": 65,
+   "vel": 0.45,
+   "dur": 0.56
+  },
+  {
+   "t": 3.7,
+   "note": 57,
+   "vel": 0.32,
+   "dur": 0.56
+  },
+  {
+   "t": 5.05,
+   "pedal": false
+  },
+  {
+   "t": 5.1,
+   "pedal": true
+  },
+  {
+   "t": 5.1,
+   "note": 69,
+   "vel": 0.45,
+   "dur": 0.56
+  },
+  {
+   "t": 5.1,
+   "note": 52,
+   "vel": 0.32,
+   "dur": 0.56
+  },
+  {
+   "t": 5.8,
+   "note": 71,
+   "vel": 0.45,
+   "dur": 0.56
+  },
+  {
+   "t": 5.8,
+   "note": 60,
+   "vel": 0.32,
+   "dur": 0.56
+  },
+  {
+   "t": 7.15,
+   "pedal": false
+  },
+  {
+   "t": 7.2,
+   "pedal": true
+  },
+  {
+   "t": 7.2,
+   "note": 69,
+   "vel": 0.45,
+   "dur": 0.56
+  },
+  {
+   "t": 7.2,
+   "note": 52,
+   "vel": 0.32,
+   "dur": 0.56
+  },
+  {
+   "t": 7.9,
+   "note": 71,
+   "vel": 0.45,
+   "dur": 0.56
+  },
+  {
+   "t": 7.9,
+   "note": 60,
+   "vel": 0.32,
+   "dur": 0.56
+  },
+  {
+   "t": 8.6,
+   "note": 72,
+   "vel": 0.45,
+   "dur": 0.56
+  },
+  {
+   "t": 8.6,
+   "note": 57,
+   "vel": 0.32,
+   "dur": 0.56
+  },
+  {
+   "t": 9.95,
+   "pedal": false
+  },
+  {
+   "t": 10.0,
+   "pedal": true
+  },
+  {
+   "t": 10.0,
+   "note": 69,
+   "vel": 0.45,
+   "dur": 0.56
+  },
+  {
+   "t": 10.0,
+   "note": 60,
+   "vel": 0.32,
+   "dur": 0.56
+  },
+  {
+   "t": 10.7,
+   "note": 67,
+   "vel": 0.45,
+   "dur": 0.56
+  },
+  {
+   "t": 10.7,
+   "note": 52,
+   "vel": 0.32,
+   "dur": 0.56
+  },
+  {
+   "t": 11.4,
+   "note": 65,
+   "vel": 0.45,
+   "dur": 0.56
+  },
+  {
+   "t": 11.4,
+   "note": 57,
+   "vel": 0.32,
+   "dur": 0.56
+  },
+  {
+   "t": 12.1,
+   "note": 64,
+   "vel": 0.45,
+   "dur": 0.56
+  },
+  {
+   "t": 12.1,
+   "note": 48,
+   "vel": 0.32,
+   "dur": 0.56
+  },
+  {
+   "t": 13.45,
+   "pedal": false
+  }
+ ]
+}

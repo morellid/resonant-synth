@@ -20,6 +20,8 @@ void Engine::prepare(double sampleRate, int maxVoices) {
     maxVoices_ = std::clamp(maxVoices, 1, kMaxVoicesLimit);
     for (auto& v : voices_) v.prepare(sampleRate);
     reverb_.prepare(sampleRate);
+    strings_.prepare(sampleRate);
+    for (int n = 0; n < 128; ++n) updateString(n);
     reverb_.setDecay(param(Param::ReverbDecay));
     reverb_.setTone(param(Param::ReverbTone));
     levelGain_ = std::pow(10.0f, param(Param::Level) / 20.0f);
@@ -66,29 +68,58 @@ int Engine::pickVoice(int note) {
     return oldest;
 }
 
+void Engine::updateString(int note) {
+    strings_.setFree(note, sustain_ || held_[static_cast<std::size_t>(note)]);
+}
+
 void Engine::noteOn(int note, float velocity) {
     if (note < 0 || note > 127) return;
     if (velocity <= 0.0f) {
         noteOff(note);
         return;
     }
+    held_[static_cast<std::size_t>(note)] = true;
+    updateString(note);
     const int i = pickVoice(note);
     voices_[static_cast<std::size_t>(i)].strike(note, velocity, voiceParams(), ++noteCounter_);
 }
 
 void Engine::noteOff(int note) {
+    if (note < 0 || note > 127) return;
+    held_[static_cast<std::size_t>(note)] = false;
+    updateString(note);
+    if (sustain_) return;  // the pedal holds it; lifting the pedal releases it
     for (int i = 0; i < maxVoices_; ++i) {
         auto& v = voices_[static_cast<std::size_t>(i)];
         if (v.active() && v.note() == note) v.release(param(Param::Release));
     }
 }
 
+void Engine::setSustain(bool down) {
+    if (down == sustain_) return;
+    sustain_ = down;
+    for (int n = 0; n < 128; ++n) updateString(n);
+    if (down) return;
+    for (int i = 0; i < maxVoices_; ++i) {
+        auto& v = voices_[static_cast<std::size_t>(i)];
+        if (v.active() && v.note() >= 0 && !held_[static_cast<std::size_t>(v.note())])
+            v.release(param(Param::Release));
+    }
+}
+
 void Engine::allNotesOff() {
+    sustain_ = false;
+    held_.fill(false);
+    for (int n = 0; n < 128; ++n) updateString(n);
     for (int i = 0; i < maxVoices_; ++i) voices_[static_cast<std::size_t>(i)].release(param(Param::Release));
 }
 
 void Engine::reset() {
     for (auto& v : voices_) v.kill();
+    sustain_ = false;
+    held_.fill(false);
+    for (int n = 0; n < 128; ++n) updateString(n);
+    strings_.reset();
     reverb_.reset();
 }
 
@@ -126,6 +157,12 @@ void Engine::process(float* left, float* right, int numSamples) {
         std::fill(l, l + n, 0.0f);
         std::fill(r, r + n, 0.0f);
         for (int i = 0; i < maxVoices_; ++i) voices_[static_cast<std::size_t>(i)].render(l, r, n);
+
+        // The strings hear the dry voices and add to them, before the room.
+        strings_.setDecay(param(Param::Decay));
+        strings_.setWidth(param(Param::Width));
+        for (int j = 0; j < n; ++j) drive_[static_cast<std::size_t>(j)] = 0.5f * (l[j] + r[j]);
+        strings_.process(drive_.data(), l, r, n, param(Param::Sympathetic));
 
         // Reverb runs even at mix 0, so its tail is ready when the mix comes up.
         reverb_.process(l, r, wetL_.data(), wetR_.data(), n);

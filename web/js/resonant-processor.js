@@ -4,7 +4,9 @@
 // so notes and parameter changes land on the exact sample, as in the render CLI.
 // MIT licence.
 
-const KIND_ORDER = { off: 0, alloff: 0, param: 1, on: 2 }; // offs before ons at the same instant
+// Offs before ons at the same instant, as in the render CLI; a pedal-up counts as an off, a pedal-down as an on.
+const KIND_ORDER = { off: 0, alloff: 0, param: 1, on: 2 };
+const order = (ev) => (ev.kind === 'sustain' ? (ev.down ? 2 : 0) : KIND_ORDER[ev.kind] ?? 1);
 
 class ResonantProcessor extends AudioWorkletProcessor {
   constructor(options) {
@@ -41,6 +43,7 @@ class ResonantProcessor extends AudioWorkletProcessor {
     this.left = new Float32Array(this.ex.memory.buffer, this.ex.rs_out_left(), this.ex.rs_max_block());
     this.right = new Float32Array(this.ex.memory.buffer, this.ex.rs_out_right(), this.ex.rs_max_block());
     this.queue = []; // sorted by frame, then KIND_ORDER, then arrival
+    this.latest = new Float64Array(128).fill(-1); // last tagged strike per key
     this.seq = 0;
     this.lastVoices = -1;
     this.alive = true;
@@ -80,7 +83,7 @@ class ResonantProcessor extends AudioWorkletProcessor {
     // No time (or a time already past) means: at the start of the next quantum.
     // floor, like the render CLI, so both place an event on the same sample.
     const frame = Number.isFinite(ev.time) ? Math.floor(ev.time * sampleRate) : -1;
-    const item = { frame, order: KIND_ORDER[ev.kind] ?? 1, seq: this.seq++, ev };
+    const item = { frame, order: order(ev), seq: this.seq++, ev };
     const q = this.queue;
     let lo = 0, hi = q.length;
     while (lo < hi) {
@@ -94,8 +97,15 @@ class ResonantProcessor extends AudioWorkletProcessor {
 
   apply(ev) {
     switch (ev.kind) {
-      case 'on': this.ex.rs_note_on(ev.note | 0, ev.velocity); break;
-      case 'off': this.ex.rs_note_off(ev.note | 0); break;
+      case 'on':
+        if (ev.strike !== undefined) this.latest[ev.note & 127] = ev.strike;
+        this.ex.rs_note_on(ev.note | 0, ev.velocity);
+        break;
+      case 'off':
+        // A note-off tagged with its strike only ends that strike: a later strike of the same key is not cut.
+        if (ev.strike === undefined || this.latest[ev.note & 127] === ev.strike) this.ex.rs_note_off(ev.note | 0);
+        break;
+      case 'sustain': this.ex.rs_sustain(ev.down ? 1 : 0); break;
       case 'alloff': this.ex.rs_all_notes_off(); break;
       case 'param': this.setParam(ev.id, ev.value); break;
     }

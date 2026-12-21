@@ -321,3 +321,82 @@ TEST_CASE("Long, bright reverb and fast rolls stay below full scale") {
         CHECK(std::max(peak(out.l), peak(out.r)) < 1.0f);
     }
 }
+
+TEST_CASE("The sustain pedal holds released notes until it is lifted") {
+    Engine e = makeQuietEngine(48000.0);
+    e.setParam(Param::Release, 0.05f);
+    e.setParam(Param::Sympathetic, 0.0f);  // the voices alone
+    const auto out = render(e, 48000.0, 3.0, {
+        {0.0, [](Engine& en) { en.setSustain(true); }},
+        {0.01, [](Engine& en) { en.noteOn(60, 0.7f); }},
+        {0.2, [](Engine& en) { en.noteOff(60); }},
+        {1.5, [](Engine& en) { en.setSustain(false); }},
+    });
+    // Still ringing a second after its note-off, while the pedal is down...
+    CHECK(peak(out.l, 48000, 60000) > 0.01f);
+    // ...and gone within the release once it is lifted.
+    CHECK(peak(out.l, 90000) < 1e-3f * peak(out.l));
+    CHECK(maxSecondDiff(out.l, 70000, 80000) < 0.01f);  // the damper does not click
+}
+
+TEST_CASE("Lifting the pedal keeps notes whose keys are still held") {
+    Engine e = makeQuietEngine(48000.0);
+    e.setParam(Param::Release, 0.05f);
+    e.setParam(Param::Decay, 10.0f);
+    const auto out = render(e, 48000.0, 2.0, {
+        {0.0, [](Engine& en) { en.setSustain(true); }},
+        {0.01, [](Engine& en) { en.noteOn(60, 0.7f); }},
+        {0.5, [](Engine& en) { en.setSustain(false); }},
+    });
+    CHECK(peak(out.l, 80000) > 0.01f);
+    CHECK(e.activeVoices() == 1);
+}
+
+TEST_CASE("All notes off lifts the pedal: nothing is left hanging") {
+    Engine e = makeQuietEngine(48000.0);
+    e.setParam(Param::Release, 0.05f);
+    render(e, 48000.0, 1.5, {
+        {0.0, [](Engine& en) { en.setSustain(true); }},
+        {0.01, [](Engine& en) { en.noteOn(60, 0.7f); en.noteOn(64, 0.7f); }},
+        {0.5, [](Engine& en) { en.allNotesOff(); }},
+    });
+    CHECK_FALSE(e.sustain());
+    CHECK(e.activeVoices() == 0);
+}
+
+namespace {
+// Energy (dB) of a 1 s window after a short chord, with or without pedal and strings.
+double haloDb(float sympathetic, bool pedal) {
+    Engine e = makeQuietEngine(48000.0);
+    e.setParam(Param::Sympathetic, sympathetic);
+    e.setParam(Param::Release, 0.3f);
+    const auto out = render(e, 48000.0, 3.0, {
+        {0.0, [pedal](Engine& en) { en.setSustain(pedal); }},
+        {0.01, [](Engine& en) { en.noteOn(57, 0.6f); en.noteOn(60, 0.6f); en.noteOn(64, 0.6f); }},
+        {0.3, [](Engine& en) { en.noteOff(57); en.noteOff(60); en.noteOff(64); }},
+    });
+    double s = 0;
+    for (std::size_t i = 96000; i < 144000; ++i) s += static_cast<double>(out.l[i]) * out.l[i];
+    return 10.0 * std::log10(s / 48000.0 + 1e-30);
+}
+} // namespace
+
+TEST_CASE("Sympathetic strings ring with the pedal and stay quiet without it") {
+    const double dry = haloDb(0.0f, true), halo = haloDb(1.0f, true);
+    CHECK(halo > dry + 6.0);                       // the strings add a halo you can hear
+    CHECK(haloDb(1.0f, false) < dry - 20.0);       // dampers down: no pedal halo
+}
+
+TEST_CASE("Sympathetic resonance stays stable, finite and below full scale") {
+    Engine e = makeEngine(48000.0);
+    e.setParam(Param::Sympathetic, 1.0f);
+    e.setParam(Param::Decay, 20.0f);
+    e.setParam(Param::Level, 6.0f);
+    std::vector<Event> ev{{0.0, [](Engine& en) { en.setSustain(true); }}};
+    for (int k = 0; k < 40; ++k)
+        ev.push_back({0.01 + 0.1 * k, [k](Engine& en) { en.noteOn(36 + (k * 7) % 48, 1.0f); }});
+    const auto out = render(e, 48000.0, 8.0, ev);
+    for (float x : out.l) REQUIRE(std::isfinite(x));
+    CHECK(peak(out.l) < 1.0f);
+    CHECK(peak(out.l, out.l.size() - 4800) < peak(out.l));  // and it decays
+}

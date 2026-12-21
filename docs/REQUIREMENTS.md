@@ -59,6 +59,11 @@ Agreed with Davide on 2026-12-20:
 4. **Blueprint for custom instruments.** The project should also become a template for building new instruments on demand. The engine (voices, parameter table, render, plugin wrapper, Web build) stays separate from the voice from the start; the reusable template is extracted after the second instrument (the sustained pad), when it is clear what is really shared.
 5. **Listening aid.** An audio-capable model (Codex, `tools/listen.sh`) gives qualitative timbre feedback between iterations. It is fair on timbre and timing, unreliable on pitch; pitch and spectra are measured with code, and acceptance stays with Davide's ears.
 
+Agreed with Davide on 2026-12-21:
+
+6. **A functional change to the synth reaches every target** (plugin, render CLI, Web) in the same change, unless Davide says otherwise.
+7. **Sustain pedal and sympathetic strings** are part of the instrument: CC64 in the plugin, pedal events in fixtures, `sustain()` on the Web. Composition engines that use the Web build (such as Tintinnabuli in process-music) stay separate: they decide the notes, the instrument only plays them.
+
 Still open:
 
 - **Minimum device range and performance budget.** Measure one patch on an actual target phone and Mac before choosing limits, voice count, or quality tiers.
