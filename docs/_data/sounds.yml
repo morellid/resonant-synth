@@ -2,51 +2,52 @@
 # demo: the nine sounds of the Live demo (rendered by Davide, 2026-12-20). preset = the
 # parameters that differ from the defaults (from the demo-assets branch, presets/); the
 # Play page loads them into the Web synth, with the notes in assets/synth/examples/<id>.json.
+# sympathetic: 0 because the clips were rendered before that control existed.
 # behaviour: renders of fixtures/phrase.json sections with the default patch.
 demo:
   - id: 1-default
     file: demo/1-default.mp3
-    preset: {}
+    preset: { sympathetic: 0 }
     en: { name: "Default", note: "the instrument as it ships", example: "melody with accompaniment", params: "all controls at their defaults" }
     it: { name: "Default", note: "lo strumento com'è", example: "melodia con accompagnamento", params: "tutti i controlli al default" }
   - id: 2-mazzuola-dura
     file: demo/2-mazzuola-dura.mp3
-    preset: { hardness: 0.85, brightness: 0.75, decay: 1.5, damping: 0.5, inharmonic: 0.05, release: 0.4, reverb_mix: 0.12 }
+    preset: { hardness: 0.85, brightness: 0.75, decay: 1.5, damping: 0.5, inharmonic: 0.05, release: 0.4, reverb_mix: 0.12, sympathetic: 0 }
     en: { name: "Hard mallet", note: "firm, bright, short", example: "sixteenth-note arpeggio", params: "Hardness 0.85 · Brightness 0.75 · Decay 1.5 s · Damping 0.5 · Inharmonic 0.05 · Release 0.4 s · Reverb mix 0.12" }
     it: { name: "Mazzuola dura", note: "colpo duro e brillante, corto", example: "arpeggio in sedicesimi", params: "Hardness 0,85 · Brightness 0,75 · Decay 1,5 s · Damping 0,5 · Inharmonic 0,05 · Release 0,4 s · Reverb mix 0,12" }
   - id: 3-campane-inarmoniche
     file: demo/3-campane-inarmoniche.mp3
-    preset: { hardness: 0.6, brightness: 0.65, inharmonic: 0.75, decay: 8, damping: 0.3, release: 3, reverb_mix: 0.35, reverb_decay: 5, width: 0.8 }
+    preset: { hardness: 0.6, brightness: 0.65, inharmonic: 0.75, decay: 8, damping: 0.3, release: 3, reverb_mix: 0.35, reverb_decay: 5, width: 0.8, sympathetic: 0 }
     en: { name: "Inharmonic bells", note: "metallic partials, long tails", example: "bell chords", params: "Hardness 0.6 · Brightness 0.65 · Inharmonic 0.75 · Decay 8 s · Damping 0.3 · Release 3 s · Reverb mix 0.35 · Reverb decay 5 s · Width 0.8" }
     it: { name: "Campane inarmoniche", note: "parziali metallici, code lunghe", example: "accordi di campane", params: "Hardness 0,6 · Brightness 0,65 · Inharmonic 0,75 · Decay 8 s · Damping 0,3 · Release 3 s · Reverb mix 0,35 · Reverb decay 5 s · Width 0,8" }
   - id: 4-morbido-lontano
     file: demo/4-morbido-lontano.mp3
-    preset: { hardness: 0.1, brightness: 0.25, contact: 0.8, decay: 12, damping: 0.8, release: 3, reverb_mix: 0.6, reverb_decay: 8, reverb_tone: 0.1, width: 0.9 }
+    preset: { hardness: 0.1, brightness: 0.25, contact: 0.8, decay: 12, damping: 0.8, release: 3, reverb_mix: 0.6, reverb_decay: 8, reverb_tone: 0.1, width: 0.9, sympathetic: 0 }
     en: { name: "Soft and far", note: "felt strike in a big, dark room", example: "soft chords", params: "Hardness 0.1 · Brightness 0.25 · Contact 0.8 · Decay 12 s · Damping 0.8 · Release 3 s · Reverb mix 0.6 · Reverb decay 8 s · Reverb tone 0.1 · Width 0.9" }
     it: { name: "Morbido lontano", note: "colpo di feltro in una stanza grande e scura", example: "accordi morbidi", params: "Hardness 0,1 · Brightness 0,25 · Contact 0,8 · Decay 12 s · Damping 0,8 · Release 3 s · Reverb mix 0,6 · Reverb decay 8 s · Reverb tone 0,1 · Width 0,9" }
   - id: 5-basso-scuro
     file: demo/5-basso-scuro.mp3
-    preset: { hardness: 0.3, brightness: 0.2, decay: 2.5, damping: 0.85, inharmonic: 0.05, release: 1.5, reverb_mix: 0.15 }
+    preset: { hardness: 0.3, brightness: 0.2, decay: 2.5, damping: 0.85, inharmonic: 0.05, release: 1.5, reverb_mix: 0.15, sympathetic: 0 }
     en: { name: "Dark bass", note: "round low end, little reverb", example: "bass line", params: "Hardness 0.3 · Brightness 0.2 · Decay 2.5 s · Damping 0.85 · Inharmonic 0.05 · Release 1.5 s · Reverb mix 0.15" }
     it: { name: "Basso scuro", note: "basso rotondo, poco riverbero", example: "linea di basso", params: "Hardness 0,3 · Brightness 0,2 · Decay 2,5 s · Damping 0,85 · Inharmonic 0,05 · Release 1,5 s · Reverb mix 0,15" }
   - id: 6-legno-corto
     file: demo/6-legno-corto.mp3
-    preset: { hardness: 0.7, brightness: 0.55, decay: 0.8, damping: 0.95, inharmonic: 0.02, contact: 0.2, release: 0.2, reverb_mix: 0.1 }
+    preset: { hardness: 0.7, brightness: 0.55, decay: 0.8, damping: 0.95, inharmonic: 0.02, contact: 0.2, release: 0.2, reverb_mix: 0.1, sympathetic: 0 }
     en: { name: "Short wood", note: "dry, plucky, rhythmic", example: "syncopated rhythm", params: "Hardness 0.7 · Brightness 0.55 · Decay 0.8 s · Damping 0.95 · Inharmonic 0.02 · Contact 0.2 · Release 0.2 s · Reverb mix 0.1" }
     it: { name: "Legno corto", note: "secco, pizzicato, ritmico", example: "ritmo sincopato", params: "Hardness 0,7 · Brightness 0,55 · Decay 0,8 s · Damping 0,95 · Inharmonic 0,02 · Contact 0,2 · Release 0,2 s · Reverb mix 0,1" }
   - id: 7-vetro
     file: demo/7-vetro.mp3
-    preset: { hardness: 0.9, brightness: 0.95, inharmonic: 0.3, decay: 6, damping: 0.15, velocity_tone: 0.9, reverb_mix: 0.3, reverb_tone: 0.5 }
+    preset: { hardness: 0.9, brightness: 0.95, inharmonic: 0.3, decay: 6, damping: 0.15, velocity_tone: 0.9, reverb_mix: 0.3, reverb_tone: 0.5, sympathetic: 0 }
     en: { name: "Glass", note: "very bright, ringing, velocity-sensitive", example: "sparse notes, wide dynamics", params: "Hardness 0.9 · Brightness 0.95 · Inharmonic 0.3 · Decay 6 s · Damping 0.15 · Velocity tone 0.9 · Reverb mix 0.3 · Reverb tone 0.5" }
     it: { name: "Vetro", note: "molto brillante, risonante, sensibile alla velocity", example: "note sparse con dinamica ampia", params: "Hardness 0,9 · Brightness 0,95 · Inharmonic 0,3 · Decay 6 s · Damping 0,15 · Velocity tone 0,9 · Reverb mix 0,3 · Reverb tone 0,5" }
   - id: 8-gong-lontano
     file: demo/8-gong-lontano.mp3
-    preset: { hardness: 0.4, brightness: 0.4, inharmonic: 1.0, decay: 18, damping: 0.2, release: 6, reverb_mix: 0.5, reverb_decay: 10 }
+    preset: { hardness: 0.4, brightness: 0.4, inharmonic: 1.0, decay: 18, damping: 0.2, release: 6, reverb_mix: 0.5, reverb_decay: 10, sympathetic: 0 }
     en: { name: "Distant gong", note: "fully inharmonic, very long", example: "low tolls", params: "Hardness 0.4 · Brightness 0.4 · Inharmonic 1 · Decay 18 s · Damping 0.2 · Release 6 s · Reverb mix 0.5 · Reverb decay 10 s" }
     it: { name: "Gong lontano", note: "del tutto inarmonico, lunghissimo", example: "rintocchi gravi", params: "Hardness 0,4 · Brightness 0,4 · Inharmonic 1 · Decay 18 s · Damping 0,2 · Release 6 s · Reverb mix 0,5 · Reverb decay 10 s" }
   - id: 9-carillon
     file: demo/9-carillon.mp3
-    preset: { hardness: 0.75, brightness: 0.8, inharmonic: 0.2, decay: 3, damping: 0.4, width: 0.3, reverb_mix: 0.25 }
+    preset: { hardness: 0.75, brightness: 0.8, inharmonic: 0.2, decay: 3, damping: 0.4, width: 0.3, reverb_mix: 0.25, sympathetic: 0 }
     en: { name: "Music box", note: "small, bright, close", example: "music-box melody", params: "Hardness 0.75 · Brightness 0.8 · Inharmonic 0.2 · Decay 3 s · Damping 0.4 · Width 0.3 · Reverb mix 0.25" }
     it: { name: "Carillon", note: "piccolo, brillante, vicino", example: "melodia da carillon", params: "Hardness 0,75 · Brightness 0,8 · Inharmonic 0,2 · Decay 3 s · Damping 0,4 · Width 0,3 · Reverb mix 0,25" }
 full:

@@ -212,3 +212,7 @@ nav .lang { font-family: var(--mono); font-size: 13px; border: 1px solid var(--l
 .control output { font-family: var(--mono); font-size: 13px; color: var(--text-dim); align-self: center; }
 .control input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); margin: 4px 0 0; height: 24px; }
 @media (max-width: 600px) { .keys { height: 150px; } }
+.pedal { font: inherit; font-size: 15px; font-weight: 700; color: var(--text); background: none; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 6px 22px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pedal:hover { border-color: var(--accent); }
+.pedal[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 0 14px rgba(244, 229, 138, 0.45); }
+@media (max-width: 600px) { .kb-bar { flex-wrap: wrap; } .kb-status { flex-basis: 100%; text-align: left; } }

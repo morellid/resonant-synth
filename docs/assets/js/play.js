@@ -200,9 +200,25 @@ const up = (e) => {
 keysEl.addEventListener('pointerup', up);
 keysEl.addEventListener('pointercancel', up);
 
+// --- sustain pedal: hold the button, or the space bar ---------------------
+const pedalEl = $('pedal');
+let pedalDown = false;
+function pedal(down) {
+  if (down === pedalDown) return;
+  pedalDown = down;
+  pedalEl.setAttribute('aria-pressed', String(down));
+  if (synth) synth.sustain(down);
+  else if (down) ensureAudio().then((s) => s.sustain(pedalDown)).catch(() => {});
+}
+pedalEl.addEventListener('pointerdown', (e) => { e.preventDefault(); pedalEl.setPointerCapture(e.pointerId); pedal(true); });
+pedalEl.addEventListener('pointerup', () => pedal(false));
+pedalEl.addEventListener('pointercancel', () => pedal(false));
+pedalEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') pedal(!pedalDown); }); // keyboard users: Enter toggles
+
 const QWERTY = 'awsedftgyhujk';
 const held = new Map(); // key -> note
 window.addEventListener('keydown', (e) => {
+  if (e.key === ' ' && !['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(e.target.tagName)) { e.preventDefault(); if (!e.repeat) pedal(true); return; }
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   const k = e.key.toLowerCase();
   if (k === 'z') { setOctave(octave - 1); return; }
@@ -214,12 +230,13 @@ window.addEventListener('keydown', (e) => {
   strike(note, 0.65);
 });
 window.addEventListener('keyup', (e) => {
+  if (e.key === ' ') { pedal(false); return; }
   const k = e.key.toLowerCase();
   if (!held.has(k)) return;
   lift(held.get(k));
   held.delete(k);
 });
-window.addEventListener('blur', () => { held.forEach((n) => lift(n)); held.clear(); });
+window.addEventListener('blur', () => { held.forEach((n) => lift(n)); held.clear(); pedal(false); });
 
 // --- controls, generated from the engine's parameter table -----------------
 const toSlider = (p, v) => p.log ? Math.log(v / p.min) / Math.log(p.max / p.min) : (v - p.min) / (p.max - p.min);

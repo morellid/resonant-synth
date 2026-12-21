@@ -60,7 +60,7 @@ I nomi dei controlli e i loro identificativi interni non cambieranno, quindi un 
 
 ## Nove punti di partenza
 
-I suoni della demo, ognuno ottenuto cambiando solo pochi controlli. Parti da una nuova istanza (tutti i controlli al default) e imposta i valori indicati sotto ciascuno.
+I suoni della demo, ognuno ottenuto cambiando solo pochi controlli. Parti da una nuova istanza (tutti i controlli al default) e imposta i valori indicati sotto ciascuno. Sono stati registrati prima che esistesse *Sympathetic*: mettilo a 0 per sentirli come nelle clip. Ognuno si apre anche nella [pagina Suona](play.html), già impostato.
 
 <div class="sounds">
 {%- for s in site.data.sounds.demo -%}
