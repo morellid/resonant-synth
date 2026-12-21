@@ -34,6 +34,10 @@ if(NOT EMSCRIPTEN)
   add_subdirectory(render)
 endif()
 
+if(EMSCRIPTEN)
+  add_subdirectory(web)
+endif()
+
 if(RESONANT_TEST AND NOT EMSCRIPTEN)
   enable_testing()
   FetchContent_Declare(doctest

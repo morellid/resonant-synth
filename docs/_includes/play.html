@@ -1,0 +1,47 @@
+{%- assign t = site.data.t[page.lang] -%}
+<section class="section play-page">
+  <div class="wrap">
+    <p class="eyebrow">Resonant Synth · Web</p>
+    <h1 class="play-h1">{{ t.play_title }}</h1>
+    <p class="intro">{{ t.play_lead }}</p>
+
+    <div class="synth" id="synth"
+         data-base="{{ '/assets/synth/' | relative_url }}"
+         data-loading="{{ t.play_loading }}" data-ready="{{ t.play_ready }}" data-failed="{{ t.play_failed }}"
+         data-voices="{{ t.play_voices }}" data-example="{{ t.play_example }}" data-stop="{{ t.play_stop }}">
+      <h2 class="sr">{{ t.play_sounds }}</h2>
+      <div class="presets" role="radiogroup" aria-label="{{ t.play_sounds }}">
+        {%- for s in site.data.sounds.demo %}
+        {%- assign txt = s[page.lang] %}
+        <button type="button" role="radio" aria-checked="false" class="preset" data-id="{{ s.id }}"
+                data-params='{{ s.preset | jsonify }}' data-note="{{ txt.note }}">{{ txt.name }}</button>
+        {%- endfor %}
+      </div>
+      <div class="preset-row">
+        <p class="preset-note" id="preset-note"></p>
+        <button type="button" class="btn small" id="example">{{ t.play_example }}</button>
+      </div>
+
+      <div class="keyboard">
+        <div class="kb-bar">
+          <span class="kb-octave">
+            <button type="button" class="kb-step" id="oct-down" aria-label="{{ t.play_octave }} −">−</button>
+            <span>{{ t.play_octave }} <b id="oct">4</b></span>
+            <button type="button" class="kb-step" id="oct-up" aria-label="{{ t.play_octave }} +">+</button>
+          </span>
+          <span class="kb-status" id="status" aria-live="polite"></span>
+        </div>
+        <div class="keys" id="keys" aria-label="Keyboard">
+          <button type="button" class="start" id="start">{{ t.play_start }}</button>
+        </div>
+        <p class="hint">{{ t.play_keys }}</p>
+      </div>
+
+      <h2 class="play-h2">{{ t.play_controls }}</h2>
+      <div class="controls" id="controls"></div>
+      <p><button type="button" class="btn small" id="reset">{{ t.play_reset }}</button></p>
+      <p class="hint">{{ t.play_note }}</p>
+    </div>
+  </div>
+</section>
+<script type="module" src="{{ '/assets/js/play.js' | relative_url }}"></script>
