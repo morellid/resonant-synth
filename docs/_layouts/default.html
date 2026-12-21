@@ -40,6 +40,7 @@
     <a class="brand" href="{{ home | relative_url }}">{% include logo.svg %}<span>resonant synth</span></a>
     <nav aria-label="Menu">
       <a href="{{ home | relative_url }}#listen">{{ t.listen }}</a>
+      <a href="{{ home | relative_url }}play.html"{% if page.ref == "play" %} aria-current="page"{% endif %}>{{ t.play_nav }}</a>
       <a href="{{ home | relative_url }}install.html"{% if page.ref == "install" %} aria-current="page"{% endif %}>{{ t.install }}</a>
       <a href="{{ home | relative_url }}guide.html"{% if page.ref == "guide" %} aria-current="page"{% endif %}>{{ t.guide }}</a>
       <a href="{{ site.repo }}">GitHub</a>

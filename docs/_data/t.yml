@@ -10,6 +10,23 @@ en:
   play: Play
   pause: Pause
   license: Licences
+  play_nav: Play
+  play_live: Play it live
+  play_title: Play it
+  play_lead: "The real instrument, running in your browser. Pick a sound, play the keys (or your computer keyboard), turn the controls. Nothing is recorded: every note is synthesised as you play it."
+  play_start: Tap to start the sound
+  play_loading: Starting the synth…
+  play_ready: Ready
+  play_failed: "This browser could not start the synth:"
+  play_sounds: Sounds
+  play_example: Play the example
+  play_stop: Stop
+  play_keys: "Keys: click or touch (lower on a key is louder), or A W S E D F T G Y H U J K on a computer keyboard. Z and X change octave."
+  play_octave: Octave
+  play_controls: Controls
+  play_reset: Back to this sound
+  play_voices: voices
+  play_note: "Headphones help: soft strikes are quiet on purpose. Same sound engine as the plug-in, so what you hear here is what you get in your DAW."
 it:
   listen: Ascolta
   install: Installa
@@ -22,3 +39,20 @@ it:
   play: Ascolta
   pause: Pausa
   license: Licenze
+  play_nav: Suona
+  play_live: Suonalo dal vivo
+  play_title: Suonalo
+  play_lead: "Lo strumento vero, nel tuo browser. Scegli un suono, suona i tasti (o la tastiera del computer), gira i controlli. Niente è registrato: ogni nota è sintetizzata mentre la suoni."
+  play_start: Tocca per avviare il suono
+  play_loading: Avvio del synth…
+  play_ready: Pronto
+  play_failed: "Questo browser non è riuscito ad avviare il synth:"
+  play_sounds: Suoni
+  play_example: Ascolta l'esempio
+  play_stop: Stop
+  play_keys: "Tasti: clicca o tocca (più in basso sul tasto suona più forte), oppure A W S E D F T G Y H U J K sulla tastiera del computer. Z e X cambiano ottava."
+  play_octave: Ottava
+  play_controls: Controlli
+  play_reset: Torna a questo suono
+  play_voices: voci
+  play_note: "Meglio in cuffia: i colpi leggeri sono piano apposta. È lo stesso motore sonoro del plugin, quindi quello che senti qui è quello che avrai nel DAW."

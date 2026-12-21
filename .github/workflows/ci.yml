@@ -126,6 +126,11 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/pw" --no-save "playwright@${PLAYWRIGHT_VERSION}"
           npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium
           NODE_PATH="$RUNNER_TEMP/pw/node_modules" node web/test/browser.mjs build-web/web/dist
+      - name: The site's copy of the Web build is up to date
+        run: |
+          web/sync-site.sh build-web/web/dist
+          git diff --exit-code --stat -- docs/assets/synth || {
+            echo "::error::docs/assets/synth is stale: run web/sync-site.sh after building the Web target, and commit"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: resonant-synth-web

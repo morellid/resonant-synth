@@ -14,6 +14,8 @@ python3 -m http.server -d build-web/web/dist 8000   # then open http://localhost
 
 `build-web/web/dist/` is self-contained: `resonant.wasm`, `resonant-synth.js` (the API), `resonant-processor.js` (the worklet) and the demo (`index.html`, `demo.js`). It must be served over HTTP(S); `file://` cannot load worklets.
 
+The site's Play page uses a committed copy in `docs/assets/synth/`: after a change to the core, run `web/sync-site.sh` and commit (CI checks it). The build is deterministic for a given Emscripten version.
+
 ## Use it from a game
 
 ```js

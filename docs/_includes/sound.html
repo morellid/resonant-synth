@@ -8,5 +8,8 @@
   </div>
   <div class="bar" aria-hidden="true"><i></i></div>
   <audio preload="none" src="{{ '/assets/audio/' | append: s.file | relative_url }}"></audio>
+  {%- if s.preset %}{%- assign home = "/" -%}{%- if page.lang == "it" -%}{%- assign home = "/it/" -%}{%- endif -%}
+  <a class="live" href="{{ home | append: 'play.html?sound=' | append: s.id | relative_url }}">{{ t.play_live }} <span aria-hidden="true">→</span></a>
+  {%- endif %}
   {%- if include.params %}<p class="how">{{ txt.params }}</p>{% endif %}
 </figure>
