@@ -13,6 +13,11 @@ export function fixtureEvents(fixture) {
   const events = [];
   let end = 0;
   for (const e of fixture.events) {
+    if ('pedal' in e) { // sustain pedal: down sorts like a note-on, up like a note-off
+      events.push({ t: e.t, note: -1, vel: e.pedal ? 1 : 0 });
+      end = Math.max(end, e.t);
+      continue;
+    }
     events.push({ t: e.t, note: e.note, vel: e.vel });
     events.push({ t: e.t + e.dur, note: e.note, vel: 0 });
     end = Math.max(end, e.t + e.dur);
@@ -53,7 +58,8 @@ export function renderFixture(ex, fixture, sr, params = {}, quantum = 0) {
   };
   for (const ev of events) {
     renderTo(Math.min(total, Math.floor(ev.t * sr)));
-    if (ev.vel > 0) ex.rs_note_on(ev.note, ev.vel);
+    if (ev.note < 0) ex.rs_sustain(ev.vel > 0 ? 1 : 0);
+    else if (ev.vel > 0) ex.rs_note_on(ev.note, ev.vel);
     else ex.rs_note_off(ev.note);
   }
   renderTo(total);

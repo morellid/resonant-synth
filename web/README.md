@@ -38,8 +38,9 @@ synth.panic();                                  // drop scheduled events and sil
 | Member | What it does |
 | --- | --- |
 | `createResonantSynth(ctx, {wasmUrl, processorUrl, maxVoices, params})` | Loads the worklet and the wasm (next to `resonant-synth.js` by default), resolves when the engine is ready. `params` sets initial values by id. |
-| `noteOn(note, velocity, time?)`, `noteOff(note, time?)`, `play(note, velocity, duration, time?)` | MIDI note numbers. A time in `ctx.currentTime` seconds lands on that exact sample; no time means now. |
-| `schedule(events)` | Many events in one message: `{kind: 'on'\|'off'\|'param'\|'alloff', note, velocity, id, value, time}`. |
+| `noteOn(note, velocity, time?)`, `noteOff(note, time?)`, `play(note, velocity, duration, time?)` | MIDI note numbers. `play`'s note-off ends only its own strike (a later strike of the same key keeps sounding) and `play` returns a function that releases that strike early. A time in `ctx.currentTime` seconds lands on that exact sample; no time means now. |
+| `sustain(down, time?)` | Sustain pedal (MIDI CC64): while it is down, released notes ring on and the sympathetic strings are free. |
+| `schedule(events)` | Many events in one message: `{kind: 'on'\|'off'\|'param'\|'alloff'\|'sustain', note, velocity, id, value, down, time}`. |
 | `setParam(id, value, time?)`, `getParam(id)`, `params` | The parameter table (id, name, unit, min, max, default, log) comes from the core, so it always matches the plugin. Values are clamped. |
 | `allNotesOff(time?)`, `cancelScheduled()`, `panic()` | Release everything; forget what is scheduled; both plus immediate silence. |
 | `onvoices`, `activeVoices`, `maxVoices` | Sounding voices, for meters and polyphony budgets. Beyond `maxVoices` the oldest voice is stolen with a short fade. |
@@ -55,6 +56,7 @@ node web/test/parity.mjs build-web/web/dist/resonant.wasm native.wav [fixture.js
 node web/test/browser.mjs build-web/web/dist     # needs Playwright with Chromium
 ```
 
+- `fixtures/pedal.json` also exercises the pedal and the sympathetic strings in both tests (CI runs it).
 - `parity.mjs` renders the fixture with the wasm and compares it to a WAV from the native `resonant-render`. On `fixtures/phrase.json` the difference is about -129 dBFS (below one 24-bit step): the two builds differ only in their maths libraries.
 - `browser.mjs` plays the whole fixture through the public API in an `OfflineAudioContext` and requires it to match the wasm driven directly in Node sample for sample; then it starts the demo in real time and checks a chord, the polyphony cap under a 40-note burst, panic and the absence of page errors.
 

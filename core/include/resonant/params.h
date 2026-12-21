@@ -2,7 +2,8 @@
 
 // The one table of musical controls. The plugin, the render CLI and (later) the
 // Web API are all generated from it, so a control exists everywhere or nowhere.
-// IDs are persisted by hosts (Live Sets): never rename or reuse one.
+// IDs are persisted by hosts (Live Sets): never rename or reuse one. New
+// controls go at the end, so existing indices do not move either.
 
 #include <array>
 #include <cstddef>
@@ -24,6 +25,7 @@ enum class Param : std::size_t {
     ReverbMix,    // dry/wet
     ReverbDecay,  // reverb T60, seconds
     ReverbTone,   // 0 = dark, 1 = bright tail
+    Sympathetic,  // strings that ring along with what is played (pedal down or key held)
     Count
 };
 
@@ -49,6 +51,7 @@ inline constexpr std::array<ParamSpec, static_cast<std::size_t>(Param::Count)> k
     {"reverb_mix",    "Reverb mix",       0.0f,  1.0f,   0.2f,  "",  false},
     {"reverb_decay",  "Reverb decay",     0.3f, 12.0f,   2.2f,  "s", true},
     {"reverb_tone",   "Reverb tone",      0.0f,  1.0f,   0.2f,  "",  false},
+    {"sympathetic",   "Sympathetic",      0.0f,  1.0f,   0.3f,  "",  false},
 }};
 
 constexpr const ParamSpec& spec(Param p) { return kParams[static_cast<std::size_t>(p)]; }

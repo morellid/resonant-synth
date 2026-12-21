@@ -11,3 +11,4 @@ pluginval-log/
 *.mid
 *.png
 .DS_Store
+web/node_modules

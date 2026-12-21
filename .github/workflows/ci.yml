@@ -112,6 +112,7 @@ jobs:
           cmake --build build -j4 --target resonant-render
           ./build/render/resonant-render --events fixtures/phrase.json --out native.wav
           ./build/render/resonant-render --events fixtures/phrase.json --out native-preset.wav --preset test/presets/long-dark.json
+          ./build/render/resonant-render --events fixtures/pedal.json --out native-pedal.wav
       - name: Build the Web target
         run: |
           source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
@@ -121,11 +122,13 @@ jobs:
         run: |
           node web/test/parity.mjs build-web/web/dist/resonant.wasm native.wav
           node web/test/parity.mjs build-web/web/dist/resonant.wasm native-preset.wav fixtures/phrase.json test/presets/long-dark.json
+          node web/test/parity.mjs build-web/web/dist/resonant.wasm native-pedal.wav fixtures/pedal.json
       - name: Browser test (headless Chromium)
         run: |
           npm install --prefix "$RUNNER_TEMP/pw" --no-save "playwright@${PLAYWRIGHT_VERSION}"
           npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium
           NODE_PATH="$RUNNER_TEMP/pw/node_modules" node web/test/browser.mjs build-web/web/dist
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node web/test/browser.mjs build-web/web/dist fixtures/pedal.json
       - name: The site's copy of the Web build is up to date
         run: |
           web/sync-site.sh build-web/web/dist

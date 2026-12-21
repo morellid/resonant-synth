@@ -10,6 +10,7 @@
 #include "resonant/modal_voice.h"
 #include "resonant/params.h"
 #include "resonant/reverb.h"
+#include "resonant/sympathetic.h"
 
 #include <array>
 
@@ -29,8 +30,13 @@ public:
 
     void noteOn(int note, float velocity); // velocity 0..1; 0 means note-off
     void noteOff(int note);
-    void allNotesOff();                    // release every voice (damper)
-    void reset();                          // silence now: voices and reverb tail
+    // Sustain pedal (MIDI CC64). While it is down a note-off leaves the note
+    // ringing and every sympathetic string is free; lifting it releases the
+    // notes whose keys are up.
+    void setSustain(bool down);
+    bool sustain() const { return sustain_; }
+    void allNotesOff();                    // lift the pedal and release every voice (dampers)
+    void reset();                          // silence now: voices, strings and reverb tail
 
     // Adds nothing: overwrites left/right with numSamples of output.
     void process(float* left, float* right, int numSamples);
@@ -47,9 +53,14 @@ private:
     std::array<float, static_cast<std::size_t>(Param::Count)> values_{};
     std::array<ModalVoice, kMaxVoicesLimit> voices_{};
     unsigned long long noteCounter_ = 0;  // age of each voice, for stealing
+    void updateString(int note);
+
     Reverb reverb_;
+    Sympathetic strings_;
+    std::array<bool, 128> held_{};         // keys down, whatever the pedal does
+    bool sustain_ = false;
     static constexpr int kChunk = 256;     // internal block: fixed scratch, any host size
-    std::array<float, kChunk> wetL_{}, wetR_{};
+    std::array<float, kChunk> wetL_{}, wetR_{}, drive_{};
     float levelGain_ = 0.25f, dryGain_ = 1.0f, wetGain_ = 0.0f;  // smoothed per sample
     float smoothCoef_ = 0.998f;
 };

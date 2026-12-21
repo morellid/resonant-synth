@@ -39,6 +39,7 @@ RS_EXPORT float rs_get_param(int i) { return validParam(i) ? engine.param(static
 
 RS_EXPORT void rs_note_on(int note, float velocity) { engine.noteOn(note, velocity); }
 RS_EXPORT void rs_note_off(int note) { engine.noteOff(note); }
+RS_EXPORT void rs_sustain(int down) { engine.setSustain(down != 0); }
 RS_EXPORT void rs_all_notes_off() { engine.allNotesOff(); }
 RS_EXPORT void rs_reset() { engine.reset(); }
 RS_EXPORT int rs_active_voices() { return engine.activeVoices(); }

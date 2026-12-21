@@ -60,6 +60,7 @@ export class ResonantSynth {
     this.byId = new Map(params.map((p) => [p.id, p]));
     this.syncs = new Map();
     this.syncId = 0;
+    this.strikes = 0;
     node.port.onmessage = (e) => {
       if (e.data.type === 'voices') {
         this.activeVoices = e.data.voices;
@@ -84,15 +85,25 @@ export class ResonantSynth {
     this.#send([{ kind: 'off', note, time }]);
   }
 
-  /** noteOn at `time`, noteOff `duration` seconds later. */
+  /**
+   * noteOn at `time`, noteOff `duration` seconds later. That note-off ends only this strike: if the same key is
+   * struck again before it, the later note keeps sounding. Returns a function that releases this strike early.
+   */
   play(note, velocity = 0.8, duration = 0.5, time = this.context.currentTime) {
+    const strike = this.strikes++;
     this.#send([
-      { kind: 'on', note, velocity: clamp(velocity, 0, 1), time },
-      { kind: 'off', note, time: time + duration },
+      { kind: 'on', note, velocity: clamp(velocity, 0, 1), time, strike },
+      { kind: 'off', note, time: time + duration, strike },
     ]);
+    return (at) => this.#send([{ kind: 'off', note, time: at, strike }]);
   }
 
-  /** Several events in one message: [{kind:'on'|'off'|'param'|'alloff', note, velocity, id, value, time}]. */
+  /** Sustain pedal (MIDI CC64): while down, released notes ring on and the sympathetic strings are free. */
+  sustain(down, time) {
+    this.#send([{ kind: 'sustain', down: Boolean(down), time }]);
+  }
+
+  /** Several events in one message: [{kind:'on'|'off'|'param'|'alloff'|'sustain', note, velocity, id, value, down, time}]. */
   schedule(events) { this.#send(events); }
 
   /** Set a parameter by its id (see `params`); the value is clamped to its range. */
@@ -107,7 +118,7 @@ export class ResonantSynth {
   /** Last value set from this side (scheduled values count once sent). */
   getParam(id) { return this.values[id]; }
 
-  /** Release every sounding note: tails ring out naturally. */
+  /** Lift the pedal and release every sounding note: tails ring out naturally. */
   allNotesOff(time) { this.#send([{ kind: 'alloff', time }]); }
 
   /** Forget events scheduled and not yet played; what sounds keeps sounding. */

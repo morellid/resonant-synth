@@ -27,8 +27,8 @@ namespace {
 
 struct Ev {
     double t;
-    int note;
-    float vel;  // 0 = note-off
+    int note;   // -1: a sustain pedal event
+    float vel;  // 0 = note-off; for the pedal, 1 = down and 0 = up
 };
 
 json readJson(const std::string& path) {
@@ -125,6 +125,12 @@ int main(int argc, char** argv) {
         std::vector<Ev> events;
         double end = 0;
         for (const auto& e : fixture.at("events")) {
+            if (e.contains("pedal")) {  // {"t": 1.0, "pedal": true}: sustain pedal down (false: up)
+                const double t = e.at("t");
+                events.push_back({t, -1, e.at("pedal").get<bool>() ? 1.0f : 0.0f});
+                end = std::max(end, t);
+                continue;
+            }
             const double t = e.at("t"), dur = e.at("dur");
             const int note = e.at("note");
             events.push_back({t, note, e.at("vel").get<float>()});
@@ -146,7 +152,8 @@ int main(int argc, char** argv) {
                 engine.process(l.data() + pos, r.data() + pos, static_cast<int>(at - pos));
                 pos = at;
             }
-            if (ev.vel > 0.0f) engine.noteOn(ev.note, ev.vel);
+            if (ev.note < 0) engine.setSustain(ev.vel > 0.0f);
+            else if (ev.vel > 0.0f) engine.noteOn(ev.note, ev.vel);
             else engine.noteOff(ev.note);
         }
         if (total > pos) engine.process(l.data() + pos, r.data() + pos, static_cast<int>(total - pos));
