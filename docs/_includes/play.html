@@ -29,6 +29,7 @@
             <span>{{ t.play_octave }} <b id="oct">4</b></span>
             <button type="button" class="kb-step" id="oct-up" aria-label="{{ t.play_octave }} +">+</button>
           </span>
+          <button type="button" class="pedal" id="pedal" aria-pressed="false" title="{{ t.play_pedal_hint }}">{{ t.play_pedal }}</button>
           <span class="kb-status" id="status" aria-live="polite"></span>
         </div>
         <div class="keys" id="keys" aria-label="Keyboard">

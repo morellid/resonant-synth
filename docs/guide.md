@@ -58,7 +58,7 @@ The control names and their internal IDs are fixed, so a project you save today 
 
 ## Nine starting points
 
-The sounds of the demo, each made only by changing a few controls. Start from a fresh instance (every control at its default) and set the values listed under each one.
+The sounds of the demo, each made only by changing a few controls. Start from a fresh instance (every control at its default) and set the values listed under each one. They were recorded before *Sympathetic* existed: set it to 0 to hear them as in the clips. Each one also opens on the [Play page](play.html), already set.
 
 <div class="sounds">
 {%- for s in site.data.sounds.demo -%}

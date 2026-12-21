@@ -21,8 +21,10 @@ en:
   play_sounds: Sounds
   play_example: Play the example
   play_stop: Stop
-  play_keys: "Keys: click or touch (lower on a key is louder), or A W S E D F T G Y H U J K on a computer keyboard. Z and X change octave."
+  play_keys: "Keys: click or touch (lower on a key is louder), or A W S E D F T G Y H U J K on a computer keyboard. Z and X change octave, the space bar is the sustain pedal."
   play_octave: Octave
+  play_pedal: Pedal
+  play_pedal_hint: hold it, or the space bar
   play_controls: Controls
   play_reset: Back to this sound
   play_voices: voices
@@ -50,8 +52,10 @@ it:
   play_sounds: Suoni
   play_example: Ascolta l'esempio
   play_stop: Stop
-  play_keys: "Tasti: clicca o tocca (più in basso sul tasto suona più forte), oppure A W S E D F T G Y H U J K sulla tastiera del computer. Z e X cambiano ottava."
+  play_keys: "Tasti: clicca o tocca (più in basso sul tasto suona più forte), oppure A W S E D F T G Y H U J K sulla tastiera del computer. Z e X cambiano ottava, la barra spaziatrice è il pedale."
   play_octave: Ottava
+  play_pedal: Pedale
+  play_pedal_hint: tienilo premuto, o la barra spaziatrice
   play_controls: Controlli
   play_reset: Torna a questo suono
   play_voices: voci
