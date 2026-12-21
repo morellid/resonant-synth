@@ -12,6 +12,7 @@ en:
   license: Licences
   play_nav: Play
   play_live: Play it live
+  play_home_title: Play it now, in your browser
   play_title: Play it
   play_lead: "The real instrument, running in your browser. Pick a sound, play the keys (or your computer keyboard), turn the controls. Nothing is recorded: every note is synthesised as you play it."
   play_start: Tap to start the sound
@@ -43,6 +44,7 @@ it:
   license: Licenze
   play_nav: Suona
   play_live: Suonalo dal vivo
+  play_home_title: Suonalo subito, nel browser
   play_title: Suonalo
   play_lead: "Lo strumento vero, nel tuo browser. Scegli un suono, suona i tasti (o la tastiera del computer), gira i controlli. Niente è registrato: ogni nota è sintetizzata mentre la suoni."
   play_start: Tocca per avviare il suono

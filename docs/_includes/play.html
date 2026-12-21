@@ -1,8 +1,12 @@
 {%- assign t = site.data.t[page.lang] -%}
-<section class="section play-page">
+<section class="section{% unless include.home %} play-page{% endunless %}" id="play">
   <div class="wrap">
-    <p class="eyebrow">Resonant Synth · Web</p>
+    <p class="eyebrow">{% if include.home %}{{ t.play_nav }}{% else %}Resonant Synth · Web{% endif %}</p>
+    {%- if include.home %}
+    <h2>{{ t.play_home_title }}</h2>
+    {%- else %}
     <h1 class="play-h1">{{ t.play_title }}</h1>
+    {%- endif %}
     <p class="intro">{{ t.play_lead }}</p>
 
     <div class="synth" id="synth"

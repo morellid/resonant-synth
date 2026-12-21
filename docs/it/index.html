@@ -11,7 +11,7 @@ description: Resonant Synth è uno strumento a percussione originale con riverbe
       <p class="lead">Luminosa quando la colpisci, sempre più tenue mentre si allontana. Resonant Synth è uno strumento a percussione quieto ed espressivo: un battente di feltro su una barra intonata, sedici parziali che si spengono ognuna a modo suo, un battimento lento nelle note gravi e un riverbero che lascia l'attacco in primo piano.</p>
       <div class="actions">
         <a class="btn primary" href="{{ site.releases }}">Scarica per macOS, Windows, Linux</a>
-        <a class="btn" href="{{ '/it/play.html' | relative_url }}">Suonalo nel browser</a>
+        <a class="btn" href="#play">Suonalo nel browser</a>
         <a class="btn" href="{{ '/it/guide.html' | relative_url }}">Come si suona</a>
       </div>
       <p class="meta">VST3 · AU · Standalone · libero e open source</p>
@@ -21,11 +21,13 @@ description: Resonant Synth è uno strumento a percussione originale con riverbe
   {% include fireflies.svg %}
 </section>
 
+{% include play.html home=true %}
+
 <section class="section" id="listen">
   <div class="wrap">
     <p class="eyebrow">Ascolta</p>
     <h2>Come suona</h2>
-    <p class="intro">Nove suoni ottenuti solo cambiando i controlli, ognuno con un breve pezzo originale, direttamente dallo strumento senza altri effetti. La velocity cambia il timbro, non solo il volume: i colpi leggeri sono rotondi, quelli decisi fanno uscire le parziali acute e il contatto del battente.</p>
+    <p class="intro">Nove suoni ottenuti solo cambiando i controlli, ognuno con un breve pezzo originale, direttamente dallo strumento senza altri effetti. La velocity cambia il timbro, non solo il volume: i colpi leggeri sono rotondi, quelli decisi fanno uscire le parziali acute e il contatto del battente. <em>Suonalo dal vivo</em> carica ognuno di questi suoni nel synth qui sopra.</p>
     <div class="sounds">
       {% include sound.html sound=site.data.sounds.full wide=true %}
       {%- for s in site.data.sounds.demo -%}
