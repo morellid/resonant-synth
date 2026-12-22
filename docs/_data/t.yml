@@ -30,6 +30,10 @@ en:
   play_reset: Back to this sound
   play_voices: voices
   play_note: "Headphones help: soft strikes are quiet on purpose. Same sound engine as the plug-in, so what you hear here is what you get in your DAW."
+  author: Author
+  author_text: AI systems, academic research and music.
+  author_home: Go to davidemorelli.it
+  author_music: Music and other software
 it:
   listen: Ascolta
   install: Installa
@@ -62,3 +66,7 @@ it:
   play_reset: Torna a questo suono
   play_voices: voci
   play_note: "Meglio in cuffia: i colpi leggeri sono piano apposta. È lo stesso motore sonoro del plugin, quindi quello che senti qui è quello che avrai nel DAW."
+  author: Autore
+  author_text: Sistemi di IA, ricerca accademica e musica.
+  author_home: Vai a davidemorelli.it
+  author_music: Musica e altri software
