@@ -6,6 +6,7 @@ url: https://morellid.github.io
 baseurl: /resonant-synth
 repo: https://github.com/morellid/resonant-synth
 releases: https://github.com/morellid/resonant-synth/releases/latest
+author_url: https://www.davidemorelli.it/
 # Analytics: cookieless PostHog on the EU cloud, same project as davidemorelli.it
 # and Spectrolith (filter by domain in Web analytics). Public project key (phc_...);
 # empty = no analytics script.
